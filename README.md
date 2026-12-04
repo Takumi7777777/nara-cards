@@ -1,27 +1,68 @@
 # Nara Cards · 奈良めぐりカード
 
-A full-screen 3D card deck about Nara, built with three.js in a single HTML file.
-Swipe through seven cards, flip them over, hold one up close to look into the picture, or send the whole deck into a 3D ring.
+A full-screen 3D card deck about Nara, built with three.js as plain HTML and JavaScript modules: no build step, no npm.
+The deck in your hand is one quiet place's pile of real photos: swipe to turn over the next photo, flip a card to read about the place, hold one up close to look into the picture. Send the pile into the 3D ring to pick another place.
 
 **Live:** https://sinastoler.github.io/nara-cards/
+
+**日本語：** いまの状況と操作方法は [STATUS.ja.md](STATUS.ja.md) にあります。
 
 ## Controls
 
 | Action | Mouse / touch | Keyboard |
 |---|---|---|
-| Next / previous card | Drag left / right, or flick | ← → or the mouse wheel |
-| Flip a card | Tap the top card | Space |
+| Next / previous photo | Drag left / right, or flick | ← → or the mouse wheel |
+| Flip a card (about the place) | Tap the top card | Space |
 | Look closer | Press and hold the top card, then move | |
-| 3D Flow mode | The "3D Flow" button | F (Esc to return) |
-| Pick a card in Flow | Tap it | |
+| 3D Flow mode (the ring of places) | The "3D Flow" button | F |
+| Turn the ring to another place | Drag left / right | ← → or the mouse wheel |
+| Open a place's pile of photos | Tap its cover card | Esc, Enter, Space or F opens the place in front |
 
 ## What's inside
 
-- **One continuous state.** The deck is a single number (2.4 = between the 3rd and 4th card) driven by a critically damped spring. Every card's position, rotation, bend and fade is a function of that number, so dragging, releasing, springing back and pulling a card back are all continuous.
+- **A pile per place.** Four out-of-the-way places in Nara (Kyobate Station, the Irie Taikichi Memorial Museum of Photography, the former residence of Shiga Naoya, Futai-ji), nine or ten photos each. The ring holds one cover card per place, plus the "your photo" card. The counter reads photo / photos of this place in the deck, and place / places on the ring.
+- **Only the pile in hand is loaded.** Photos are fetched and turned into textures for the current place only; changing place disposes the old textures. Until a photo arrives its card shows the place's dominant colour, and a photo that fails to load leaves a note on the card instead of breaking the page.
+- **One continuous state.** The deck is a single number (2.4 = between the 3rd and 4th photo) driven by a critically damped spring. Every card's position, rotation, bend and fade is a function of that number, so dragging, releasing, springing back and pulling a card back are all continuous.
 - **Cards in WebGL.** Each card is a curved plane with its own shader: rounded corners, two faces, a bow while it moves, a glossy highlight and a holographic sheen on the picture.
-- **Depth inside the pictures.** The illustrations are painted in layers; their silhouettes become a depth map, and the shader shifts near layers against far ones as the card tilts.
-- **3D Flow.** The cards leave the stack one by one, swoop past the camera and settle on a ring over a reflective floor.
-- **Procedural art.** Every picture (deer, Todai-ji, the five-storey pagoda, Kasuga lanterns, Mt. Wakakusa, Naramachi) is drawn in code; no image files.
+- **Depth inside the pictures.** The shader shifts near parts of a picture against far ones as the card tilts. Photos share one soft dome-shaped depth map; the drawn "your photo" card still builds its own from painted layers.
+- **3D Flow.** The pile flies to its place on the ring and melts into that place's cover card, while the other covers slip out, swoop past the camera and settle on a ring over a reflective floor.
+
+## How the files are organised
+
+The deck page is a core plus a list of parts. One idea is one part, in one file; `app.js` says which parts are in.
+
+```
+index.html     styles and page skeleton; loads app.js
+app.js         the list of parts: one line each, comment a line out to switch that part off
+core/          the animation itself
+  util.js        small maths helpers, the spring
+  data.js        places, their text, photos and colours (waits for photos.json and the fonts)
+  faces.js       what is printed on a card (2D canvas)
+  scene.js       renderer, camera, background, the card's shape and shader, the floor
+  deck.js        the pile in hand, the ring and its order, Deck ↔ 3D Flow
+  input.js       pointer, wheel, keys, buttons
+  core.js        the frame loop, and the `app` object that parts plug into
+parts/         one idea per file
+  credit-line.js the "Photo: author / licence" line at the bottom left
+  sparks.js      the burst of light when a photo is thrown out
+  motes.js       the floating dust of light
+  orbit.js       the orbit of light on the floor under the ring
+  origin.js      where the walk starts from: Nara Park, or your real position within 5 km of it
+  walk.js        minutes on foot to each place; puts the ring in that order, nearest first
+  time-card.js   prints 「徒歩 約14分」 on each cover card
+  arc.js         the rim of the wheel: a line of light under the ring, lit for as long as the walk is
+  arc-time-fixed.js   the walk as one number at the foot of the cover in front, counting as the ring turns
+  arc-time-follow.js  the other way (resting by default): each place's minutes ride round with the ring
+  README.md      how parts work and how to write one (in Chinese)
+```
+
+The core never imports a part, and parts never import each other or the core: a part only uses the `app` object it is handed. To try a combination without editing anything, add `?off=sparks,motes` or `?only=credit` to the address. A part that says `off: true` is listed but resting; `?on=its-name` wakes it.
+
+`holo.html`, `seal.html` and `demo.html` are still single self-contained files.
+
+## Photos and credits
+
+All photos are from Wikimedia Commons (CC BY, CC BY-SA or CC0), cropped to fit the cards. The author and licence of each photo are printed on its card and shown at the bottom left of the page (a link to the photo's Commons page). The full list, with source and licence links, is in `photos/photos.json`; the page reads its credits from that file.
 
 `demo.html` holds two kinetic-type experiments: karaoke-filled words on 3D planes, and letters riding a 3D orbit.
 

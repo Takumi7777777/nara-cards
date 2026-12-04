@@ -1,0 +1,436 @@
+{
+ "source": "https://github.com/sinastoler/surprise-card-preview (images/credits.json, images/manifest.json), copied 2026-11-25",
+ "note": "All photos are from Wikimedia Commons. Show artist + license wherever a photo is shown.",
+ "places": {
+  "kyobate-station": {
+   "name": "JR京終駅",
+   "nameEn": "Kyobate Station",
+   "kind": "spot",
+   "cover": "01-jr-ky-bate-station-20190426-cropped.jpg",
+   "objectPosition": "50% 50%",
+   "dominantColor": "#a1a096",
+   "photos": [
+    {
+     "file": "photos/kyobate-station/01-jr-ky-bate-station-20190426-cropped.jpg",
+     "title": "JR-Kyōbate Station 20190426 cropped.jpg",
+     "artist": "切干大根",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:JR-Ky%C5%8Dbate_Station_20190426_cropped.jpg",
+     "width": 1100,
+     "height": 734
+    },
+    {
+     "file": "photos/kyobate-station/02-jr-ky-bate-station-20190426.jpg",
+     "title": "JR-Kyōbate Station 20190426.jpg",
+     "artist": "切干大根",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:JR-Ky%C5%8Dbate_Station_20190426.jpg",
+     "width": 1100,
+     "height": 733
+    },
+    {
+     "file": "photos/kyobate-station/03-jr-ky-bate-station-inside-20190426.jpg",
+     "title": "JR-Kyōbate Station inside 20190426.jpg",
+     "artist": "切干大根",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:JR-Ky%C5%8Dbate_Station_inside_20190426.jpg",
+     "width": 1100,
+     "height": 733
+    },
+    {
+     "file": "photos/kyobate-station/04-jr-ky-bate-station-zaisanhy.jpg",
+     "title": "JR-Kyōbate Station Zaisanhyō.jpg",
+     "artist": "切干大根",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:JR-Ky%C5%8Dbate_Station_Zaisanhy%C5%8D.jpg",
+     "width": 1100,
+     "height": 733
+    },
+    {
+     "file": "photos/kyobate-station/05-kyobate-station-20180924.jpg",
+     "title": "Kyobate Station 20180924.jpg",
+     "artist": "Shurishiki",
+     "license": "CC0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Kyobate_Station_20180924.jpg",
+     "width": 1100,
+     "height": 825
+    },
+    {
+     "file": "photos/kyobate-station/06-kyobate-station-waiting-room-20180924.jpg",
+     "title": "Kyobate Station waiting room 20180924.jpg",
+     "artist": "Shurishiki",
+     "license": "CC0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Kyobate_Station_waiting_room_20180924.jpg",
+     "width": 1100,
+     "height": 825
+    },
+    {
+     "file": "photos/kyobate-station/07-kyobate-station1.jpg",
+     "title": "Kyobate Station1.JPG",
+     "artist": "Takuma-sa",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Kyobate_Station1.JPG",
+     "width": 1100,
+     "height": 825
+    },
+    {
+     "file": "photos/kyobate-station/08-kyobate-station2.jpg",
+     "title": "Kyobate Station2.JPG",
+     "artist": "Takuma-sa",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Kyobate_Station2.JPG",
+     "width": 1100,
+     "height": 825
+    },
+    {
+     "file": "photos/kyobate-station/09-kyobate-station3.jpg",
+     "title": "Kyobate Station3.JPG",
+     "artist": "Takuma-sa",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Kyobate_Station3.JPG",
+     "width": 1100,
+     "height": 825
+    },
+    {
+     "file": "photos/kyobate-station/10-kyoubate-west-japan-railway-20080802.jpg",
+     "title": "Kyoubate, West Japan Railway, 20080802.jpg",
+     "artist": "Noneotuho",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Kyoubate,_West_Japan_Railway,_20080802.jpg",
+     "width": 1100,
+     "height": 732
+    }
+   ]
+  },
+  "irie-photo-museum": {
+   "name": "入江泰吉記念 奈良市写真美術館",
+   "nameEn": "Irie Taikichi Memorial Nara City Museum of Photography",
+   "kind": "spot",
+   "cover": "01-irie-taikichi-memorial-museum.jpg",
+   "objectPosition": "52% 45%",
+   "dominantColor": "#5d6c7e",
+   "photos": [
+    {
+     "file": "photos/irie-photo-museum/01-irie-taikichi-memorial-museum.jpg",
+     "title": "Irie Taikichi Memorial Museum.jpg",
+     "artist": "user:Amagase",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Irie_Taikichi_Memorial_Museum.jpg",
+     "width": 1100,
+     "height": 825
+    },
+    {
+     "file": "photos/irie-photo-museum/02-itmmpnc01s3872.jpg",
+     "title": "ITMMPNC01s3872.jpg",
+     "artist": "663highland",
+     "license": "CC BY 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:ITMMPNC01s3872.jpg",
+     "width": 1100,
+     "height": 736
+    },
+    {
+     "file": "photos/irie-photo-museum/03-nara-old-building-aota.jpg",
+     "title": "Nara Old Building Aota.jpg",
+     "artist": "Kochizufan",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Nara_Old_Building_Aota.jpg",
+     "width": 1100,
+     "height": 825
+    },
+    {
+     "file": "photos/irie-photo-museum/04-near-old-residence-of-shiga-naoya-panoramio.jpg",
+     "title": "Near Old Residence of Shiga-naoya - panoramio.jpg",
+     "artist": "Nagono",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Near_Old_Residence_of_Shiga-naoya_-_panoramio.jpg",
+     "width": 1100,
+     "height": 825
+    },
+    {
+     "file": "photos/irie-photo-museum/05-near-shinyakushiji-temple-panoramio.jpg",
+     "title": "Near Shinyakushiji Temple - panoramio.jpg",
+     "artist": "Nagono",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Near_Shinyakushiji_Temple_-_panoramio.jpg",
+     "width": 1100,
+     "height": 825
+    },
+    {
+     "file": "photos/irie-photo-museum/06-2017-32809893803.jpg",
+     "title": "春の花 2017 (32809893803).jpg",
+     "artist": "蘇育群",
+     "license": "CC BY-SA 2.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:%E6%98%A5%E3%81%AE%E8%8A%B1_2017_(32809893803).jpg",
+     "width": 1100,
+     "height": 733
+    },
+    {
+     "file": "photos/irie-photo-museum/07-fuk-in-takabatakech-nara-04.jpg",
+     "title": "Fukū-in (Takabatakechō, Nara) 04.jpg",
+     "artist": "Higa4",
+     "license": "CC0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Fuk%C5%AB-in_(Takabatakech%C5%8D,_Nara)_04.jpg",
+     "width": 1100,
+     "height": 825
+    },
+    {
+     "file": "photos/irie-photo-museum/08-fuk-in-takabatakech-nara-07.jpg",
+     "title": "Fukū-in (Takabatakechō, Nara) 07.jpg",
+     "artist": "Higa4",
+     "license": "CC0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Fuk%C5%AB-in_(Takabatakech%C5%8D,_Nara)_07.jpg",
+     "width": 1100,
+     "height": 825
+    },
+    {
+     "file": "photos/irie-photo-museum/09-fuk-in-takabatakech-nara-05.jpg",
+     "title": "Fukū-in (Takabatakechō, Nara) 05.jpg",
+     "artist": "Higa4",
+     "license": "CC0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Fuk%C5%AB-in_(Takabatakech%C5%8D,_Nara)_05.jpg",
+     "width": 1100,
+     "height": 825
+    },
+    {
+     "file": "photos/irie-photo-museum/10-fuk-in-takabatakech-nara-01.jpg",
+     "title": "Fukū-in (Takabatakechō, Nara) 01.jpg",
+     "artist": "Higa4",
+     "license": "CC0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Fuk%C5%AB-in_(Takabatakech%C5%8D,_Nara)_01.jpg",
+     "width": 1100,
+     "height": 825
+    }
+   ]
+  },
+  "shiga-naoya-house": {
+   "name": "志賀直哉旧居",
+   "nameEn": "Former Residence of Shiga Naoya",
+   "kind": "spot",
+   "cover": "06-naoya-shiga-old-residence-in-nara.jpg",
+   "objectPosition": "50% 45%",
+   "dominantColor": "#54564c",
+   "photos": [
+    {
+     "file": "photos/shiga-naoya-house/01-naoya-shiga-old-house03s3872.jpg",
+     "title": "Naoya Shiga Old House03s3872.jpg",
+     "artist": "663highland",
+     "license": "CC BY 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Naoya_Shiga_Old_House03s3872.jpg",
+     "width": 1100,
+     "height": 736
+    },
+    {
+     "file": "photos/shiga-naoya-house/02-naoya-shiga-old-house04s3200.jpg",
+     "title": "Naoya Shiga Old House04s3200.jpg",
+     "artist": "663highland",
+     "license": "CC BY 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Naoya_Shiga_Old_House04s3200.jpg",
+     "width": 1100,
+     "height": 736
+    },
+    {
+     "file": "photos/shiga-naoya-house/03-naoya-shiga-old-house05s3200.jpg",
+     "title": "Naoya Shiga Old House05s3200.jpg",
+     "artist": "663highland",
+     "license": "CC BY 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Naoya_Shiga_Old_House05s3200.jpg",
+     "width": 1100,
+     "height": 736
+    },
+    {
+     "file": "photos/shiga-naoya-house/04-naoya-shiga-old-house06s3200.jpg",
+     "title": "Naoya Shiga Old House06s3200.jpg",
+     "artist": "663highland",
+     "license": "CC BY 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Naoya_Shiga_Old_House06s3200.jpg",
+     "width": 1100,
+     "height": 736
+    },
+    {
+     "file": "photos/shiga-naoya-house/05-naoya-shiga-old-house08s3200.jpg",
+     "title": "Naoya Shiga Old House08s3200.jpg",
+     "artist": "663highland",
+     "license": "CC BY 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Naoya_Shiga_Old_House08s3200.jpg",
+     "width": 1100,
+     "height": 736
+    },
+    {
+     "file": "photos/shiga-naoya-house/06-naoya-shiga-old-residence-in-nara.jpg",
+     "title": "Naoya Shiga old residence in Nara.JPG",
+     "artist": "Sho Horiuchi",
+     "license": "CC0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Naoya_Shiga_old_residence_in_Nara.JPG",
+     "width": 1100,
+     "height": 825
+    },
+    {
+     "file": "photos/shiga-naoya-house/07-old-house-of-naoya-shiga.jpg",
+     "title": "Old House of Naoya Shiga.jpg",
+     "artist": "user:Amagase",
+     "license": "CC BY-SA 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Old_House_of_Naoya_Shiga.jpg",
+     "width": 1100,
+     "height": 825
+    },
+    {
+     "file": "photos/shiga-naoya-house/08-photo.jpg",
+     "title": "志賀直哉旧居 中庭.JPG",
+     "artist": "Sho Horiuchi",
+     "license": "CC0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:%E5%BF%97%E8%B3%80%E7%9B%B4%E5%93%89%E6%97%A7%E5%B1%85_%E4%B8%AD%E5%BA%AD.JPG",
+     "width": 1100,
+     "height": 825
+    },
+    {
+     "file": "photos/shiga-naoya-house/09-panoramio.jpg",
+     "title": "志賀直哉旧居・子供プール - panoramio.jpg",
+     "artist": "shikabane taro",
+     "license": "CC BY 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:%E5%BF%97%E8%B3%80%E7%9B%B4%E5%93%89%E6%97%A7%E5%B1%85%E3%83%BB%E5%AD%90%E4%BE%9B%E3%83%97%E3%83%BC%E3%83%AB_-_panoramio.jpg",
+     "width": 1100,
+     "height": 739
+    }
+   ]
+  },
+  "futaiji": {
+   "name": "不退寺",
+   "nameEn": "Futaiji Temple",
+   "kind": "spot",
+   "cover": "03-140531-futaiji-nara-japan04s3.jpg",
+   "objectPosition": "50% 45%",
+   "dominantColor": "#717d4d",
+   "photos": [
+    {
+     "file": "photos/futaiji/01-140531-futaiji-nara-japan08s3.jpg",
+     "title": "140531 Futaiji Nara Japan08s3.jpg",
+     "artist": "663highland",
+     "license": "CC BY 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:140531_Futaiji_Nara_Japan08s3.jpg",
+     "width": 1100,
+     "height": 733
+    },
+    {
+     "file": "photos/futaiji/02-140531-futaiji-nara-japan09s3.jpg",
+     "title": "140531 Futaiji Nara Japan09s3.jpg",
+     "artist": "663highland",
+     "license": "CC BY 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:140531_Futaiji_Nara_Japan09s3.jpg",
+     "width": 1100,
+     "height": 733
+    },
+    {
+     "file": "photos/futaiji/03-140531-futaiji-nara-japan04s3.jpg",
+     "title": "140531 Futaiji Nara Japan04s3.jpg",
+     "artist": "663highland",
+     "license": "CC BY 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:140531_Futaiji_Nara_Japan04s3.jpg",
+     "width": 1100,
+     "height": 733
+    },
+    {
+     "file": "photos/futaiji/04-140531-futaiji-nara-japan05s3.jpg",
+     "title": "140531 Futaiji Nara Japan05s3.jpg",
+     "artist": "663highland",
+     "license": "CC BY 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:140531_Futaiji_Nara_Japan05s3.jpg",
+     "width": 1100,
+     "height": 733
+    },
+    {
+     "file": "photos/futaiji/05-140531-futaiji-nara-japan06s3.jpg",
+     "title": "140531 Futaiji Nara Japan06s3.jpg",
+     "artist": "663highland",
+     "license": "CC BY 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:140531_Futaiji_Nara_Japan06s3.jpg",
+     "width": 1100,
+     "height": 733
+    },
+    {
+     "file": "photos/futaiji/06-futaiji-hondo.jpg",
+     "title": "Futaiji hondo.jpg",
+     "artist": "KENPEI",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Futaiji_hondo.jpg",
+     "width": 1100,
+     "height": 825
+    },
+    {
+     "file": "photos/futaiji/07-futaiji-keidai1.jpg",
+     "title": "Futaiji keidai1.jpg",
+     "artist": "KENPEI",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Futaiji_keidai1.jpg",
+     "width": 1100,
+     "height": 825
+    },
+    {
+     "file": "photos/futaiji/08-140531-futaiji-nara-japan01s3.jpg",
+     "title": "140531 Futaiji Nara Japan01s3.jpg",
+     "artist": "663highland",
+     "license": "CC BY 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:140531_Futaiji_Nara_Japan01s3.jpg",
+     "width": 1100,
+     "height": 733
+    },
+    {
+     "file": "photos/futaiji/09-140531-futaiji-nara-japan02s3.jpg",
+     "title": "140531 Futaiji Nara Japan02s3.jpg",
+     "artist": "663highland",
+     "license": "CC BY 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:140531_Futaiji_Nara_Japan02s3.jpg",
+     "width": 1100,
+     "height": 733
+    },
+    {
+     "file": "photos/futaiji/10-140531-futaiji-nara-japan03n.jpg",
+     "title": "140531 Futaiji Nara Japan03n.jpg",
+     "artist": "663highland",
+     "license": "CC BY 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:140531_Futaiji_Nara_Japan03n.jpg",
+     "width": 1100,
+     "height": 733
+    }
+   ]
+  }
+ }
+}
