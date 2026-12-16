@@ -18,7 +18,7 @@
   .top b { color: var(--text); font-weight: 500; }
   .bottom { bottom: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 22px 34px; font-size: 10px; color: var(--dim); }
   .left { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 0; padding-right: 14px; }
-  .credit { pointer-events: auto; color: var(--dim); text-decoration: none; font: 400 10px / 1.5 'Noto Sans JP', sans-serif; letter-spacing: .06em; text-transform: none; }
+  .credit { align-self: flex-start; pointer-events: auto; color: var(--dim); text-decoration: none; font: 400 10px / 1.5 'Noto Sans JP', sans-serif; letter-spacing: .06em; text-transform: none; }
   .credit:empty { display: none; }
   .labels { inset: 0; }   /* an empty layer over the scene, for parts that want to pin a small label to a 3D point */
   .modes { pointer-events: auto; display: flex; gap: 4px; padding: 4px; border: 1px solid rgba(243, 239, 230, .16); border-radius: 999px; backdrop-filter: blur(8px); flex: none; margin-left: auto; }
@@ -34,6 +34,7 @@
   .bigen b { display: block; font: 900 clamp(22px, 2.3vw, 34px) / 1.55 'Noto Serif JP', serif; letter-spacing: .04em; color: rgba(243, 239, 230, .92); margin-top: 16px; }
   .bigen i { display: block; width: 36px; height: 1px; background: rgba(243, 239, 230, .4); margin-top: 22px; }
   @media (max-width: 1000px) { .bigen { display: none; } }
+  @media (max-height: 480px) { .hint { display: none; } }
   .hint span { margin: 0 10px; opacity: .35; }
   @media (max-width: 720px) {
     .top, .bottom { padding: 16px; }

@@ -21,13 +21,13 @@ function setup(app) {
   const el = mk('div', 'position:absolute;left:0;top:0;opacity:0;white-space:nowrap;text-align:center;will-change:transform,opacity;'
     + 'font:400 11px/1 "Noto Sans JP",sans-serif;letter-spacing:.12em;text-shadow:0 0 .7em rgba(0,0,0,.5)', app.dom.labels);
   const line = mk('div', '', el);
-  mk('span', '', line).textContent = '徒歩 約';
+  const walk = mk('span', '', line); walk.textContent = '徒歩 約';
   const num = mk('span', 'font:700 1.9em/1 "Noto Serif JP",serif;letter-spacing:0;margin:0 .08em 0 .12em', line);
   mk('span', '', line).textContent = '分';
   const from = mk('div', 'font-size:.8em;letter-spacing:.18em;opacity:.5;margin-top:.7em', el);
 
   const p = new THREE.Vector3(), q = new THREE.Vector3(), s = {}, s2 = {}, tint = new THREE.Color(), white = new THREE.Color(0xffffff);
-  let shownN = 0, shownFrom = '', shownCol = '', shownPx = 0, hidden = true, wasBelow = null;
+  let shownN = 0, shownFrom = '', shownCol = '', shownPx = 0, hidden = true, wasBelow = null, wasSlim = null;
   app.on('draw', ({ state }) => {
     // The number is the arc's length, so it counts as the light grows. Less than a third of the way to a place
     // (leaving or reaching the "next" card) it is not shown at all: a small made-up number would say nothing.
@@ -48,12 +48,20 @@ function setup(app) {
     // the answer depends on the shape of the screen only and never flips from one frame to the next.
     app.toScreen(q.set(0, app.ring.floorY, R + app.ring.z), s2);
     const below = s2.y + px * 4.6 + 8 <= innerHeight;
-    if (below !== wasBelow) el.style.textAlign = (wasBelow = below) ? 'center' : 'left';
+    // beside the cover on a narrow, low screen (a small phone): 「徒歩 約」 goes on a line of its own over the number,
+    // and the label ends at the edge of the screen, so that none of it is cut off
+    const slim = !below && innerWidth < 480, foot = slim || innerHeight < 480 ? innerHeight - 66 : Infinity;   // (66: clear of the DECK / 3D FLOW buttons)
+    if (below !== wasBelow || slim !== wasSlim) {
+      wasBelow = below; wasSlim = slim;
+      el.style.textAlign = below ? 'center' : slim ? 'right' : 'left';
+      walk.style.cssText = slim ? 'display:block;margin-bottom:.35em' : '';
+    }
     const col = '#' + tint.copy(app.accent).lerp(white, 0.6).getHexString();
     if (col !== shownCol) el.style.color = shownCol = col;
     el.style.opacity = (s.visible ? a : 0).toFixed(3);
     if (below) el.style.transform = `translate(${s.x.toFixed(1)}px, ${(s.y + px * 1.0).toFixed(1)}px) translateX(-50%)`;
-    else { app.toScreen(arc.at(f + SIDE, p), s); el.style.transform = `translate(${s.x.toFixed(1)}px, ${(s.y - px * 1.4).toFixed(1)}px) translateY(-100%)`; }
+    else if (slim) el.style.transform = `translate(${innerWidth - 8}px, ${Math.min(s.y - px * 1.4, foot).toFixed(1)}px) translate(-100%, -100%)`;
+    else { app.toScreen(arc.at(f + SIDE, p), s); el.style.transform = `translate(${s.x.toFixed(1)}px, ${Math.min(s.y - px * 1.4, foot).toFixed(1)}px) translateY(-100%)`; }
   });
 
   app.loadText('徒歩約分奈良公園現在地から0123456789').catch(() => {});   // have the type ready before the ring first opens
