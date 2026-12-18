@@ -86,8 +86,11 @@ function paintPhoto(c, pl, ph, label, action, im, failed) {
   c.globalAlpha = 0.82; fit(c, cr, CW - 116, '400 #px "Noto Sans JP"', 32, 20); c.fillText(cr, 58, 1200); c.globalAlpha = 1;
 }
 // The back of every card of a place: what the place is. (The "next" card uses the same layout with its own colours.)
+// backTones(pl) = the three colours a back is printed in: its ground, its type, its accent. (Parts that paint a back
+// of their own get the same three in their kit: app.back.draw.)
+const backTones = (pl) => ({ bg: pl.kind === 'next' ? pl.ink : INK, fg: pl.kind === 'next' ? pl.paper : PAPER, ac: pl.kind === 'next' ? pl.accent : pl.glow });
 function paintBack(c, pl, j) {
-  const bg = pl.kind === 'next' ? pl.ink : INK, fg = pl.kind === 'next' ? pl.paper : PAPER, ac = pl.kind === 'next' ? pl.accent : pl.glow;
+  const { bg, fg, ac } = backTones(pl);
   c.fillStyle = bg; c.fillRect(0, 0, CW, CH);
   c.globalAlpha = 0.05; c.fillStyle = grain; c.fillRect(0, 0, CW, CH); c.globalAlpha = 1;
   // a big ghost of the title
@@ -135,11 +138,14 @@ function paintNext(c, card, j) {
   // depth map for the whole card (neutral grey outside the picture), softened so parallax edges don't tear
   const dcv = document.createElement('canvas'); dcv.width = CW; dcv.height = CH;
   const dd = dcv.getContext('2d'); dd.fillStyle = '#808080'; dd.fillRect(0, 0, CW, CH);
-  dd.filter = 'blur(4px)'; dd.drawImage(dep, AX, AY); dd.filter = 'none';
+  if ('filter' in dd) { dd.filter = 'blur(4px)'; dd.drawImage(dep, AX, AY); dd.filter = 'none'; }
+  else {   // Safari has no canvas filter: made small and large again instead
+    const sm = document.createElement('canvas'); sm.width = Math.round(AW / 8); sm.height = Math.round(AH / 8);
+    sm.getContext('2d').drawImage(dep, 0, 0, sm.width, sm.height); dd.drawImage(sm, AX, AY, AW, AH);
+  }
   card.depth = new THREE.CanvasTexture(dcv); card.depth.colorSpace = THREE.NoColorSpace;
   card.depth.generateMipmaps = false; card.depth.minFilter = THREE.LinearFilter;   // read inside a shader loop, where mip selection is undefined
   c.globalAlpha = 0.06; c.globalCompositeOperation = 'source-over'; c.fillStyle = grain; c.fillRect(0, 0, CW, CH); c.globalAlpha = 1;
-  mono(c, 15, 5); c.fillStyle = 'rgba(255,255,255,.75)'; c.fillText('PHOTO · 前の旅人', AX + 24, AY + AH - 24); plain(c);
   c.fillStyle = card.accent; mono(c, 20, 7); c.fillText(`${pad(j + 1)} — ${card.nameEn}`, 58, 846); plain(c);
   c.fillStyle = card.ink; c.font = `900 ${card.name.length > 5 ? 82 : 100}px "Noto Serif JP"`; c.fillText(card.name, 52, 966);
   c.font = '400 30px "Noto Sans JP"'; c.globalAlpha = 0.85; c.fillText(card.copy, 58, 1036); c.globalAlpha = 1;
@@ -163,4 +169,4 @@ const photoDepth = (() => {
   return t;
 })();
 
-export { CW, CH, PH, NX, PAPER, INK, scratch, sx, mono, plain, fit, wrap, paintPhoto, paintBack, paintNext, photoDepth };
+export { CW, CH, PH, NX, PAPER, INK, scratch, sx, grain, mono, plain, fit, wrap, drawCover, backTones, paintPhoto, paintBack, paintNext, photoDepth };

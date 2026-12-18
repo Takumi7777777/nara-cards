@@ -28,7 +28,10 @@ const pick = (e) => {
 };
 const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} };   // a tick on phones as a card lands
 let holdTimer = 0;
+// One hand at a time: only the first finger counts. (A second one touching the glass during a press-and-hold used to
+// take the drag over, and the card then stayed up close after both had let go.)
 renderer.domElement.addEventListener('pointerdown', (e) => {
+  if (!e.isPrimary) return;
   renderer.domElement.setPointerCapture(e.pointerId);
   mouse.set(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5);
   drag = { x0: e.clientX, y0: e.clientY, t0: performance.now(), d0: deck.x, f0: flowRot.t, moved: false, held: false };
@@ -40,6 +43,7 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
   }, 380);
 });
 addEventListener('pointermove', (e) => {
+  if (!e.isPrimary) return;
   mouse.set(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5);
   if (!drag || drag.held) return;
   const dx = e.clientX - drag.x0;
@@ -56,6 +60,7 @@ addEventListener('pointermove', (e) => {
   }
 });
 const release = (e) => {
+  if (!e.isPrimary) return;
   clearTimeout(holdTimer);
   if (!drag) return;
   const d = drag; drag = null;
@@ -80,11 +85,14 @@ const release = (e) => {
 };
 addEventListener('pointerup', release);
 addEventListener('pointercancel', release);
+// A tap on the top card is offered to the parts first: core.js fills in tapHook.ask, which announces 'tap' and says
+// whether a part asked for the card not to flip. (This file cannot import core.js, which imports this one: hence a hook.)
+const tapHook = { ask: null };
 function tap(i) {
   if (mode.t > 0.5) { if (i >= 0) openPlace(i); return; }
   if (i < 0) return;
   const top = Math.round(deck.t);
-  if (i === top) pile[i].flipT = pile[i].flipT ? 0 : 1;
+  if (i === top) { if (tapHook.ask && tapHook.ask(i)) return; pile[i].flipT = pile[i].flipT ? 0 : 1; }
   else { deck.t = i; for (const c of pile) c.flipT = 0; }
 }
 let wheelLock = 0;
@@ -112,4 +120,4 @@ addEventListener('keydown', (e) => {
 bDeck.addEventListener('click', () => { setMode(0); bDeck.blur(); });
 bFlow.addEventListener('click', () => { setMode(1); bFlow.blur(); });
 
-export { mouse, mouseS, ray, ndc, drag };
+export { mouse, mouseS, ray, ndc, drag, tapHook };

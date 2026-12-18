@@ -3,8 +3,9 @@
 // every way of not getting one (refused, timed out, no support, too far away) ends the same quiet way: Nara Park.
 // Listens to: 'firstinput' (the position is asked for only after the visitor has done something: a page that asks
 // the moment it opens is asking before anyone knows why).
-// Gives the other parts: app.data.origin = { lat, lng, here, label } (read it again each time: a new object replaces
-// it when the start point moves), and the event 'origin' with that same object.
+// Gives the other parts: app.data.origin = { lat, lng, here, label, accuracy } (read it again each time: a new object replaces
+// it when the start point moves; accuracy is the device's own error estimate in metres, 0 when the point was not
+// measured: Nara Park, or ?lat=&lng=), and the event 'origin' with that same object.
 // Address bar: ?lat=..&lng=.. sets the start point by hand (the device is then never asked); ?geo=off never asks.
 export default { name: 'origin', needs: [], setup };
 
@@ -25,8 +26,8 @@ function setup(app) {
   // park (nothing asked yet) · asking · here · param · and the reasons Nara Park stayed: far, off, denied, timeout,
   // unavailable, unsupported
   let status = 'park';
-  const publish = (lat, lng, here) => {
-    app.data.origin = Object.freeze({ lat, lng, here, label: here ? '現在地から' : '奈良公園から' });
+  const publish = (lat, lng, here, accuracy = 0) => {
+    app.data.origin = Object.freeze({ lat, lng, here, label: here ? '現在地から' : '奈良公園から', accuracy });
     app.emit('origin', app.data.origin);
   };
   // Take a position only if it is a real pair of numbers within 5 km of Nara Park. (!(d <= NEAR_M) is also true for NaN.)
@@ -50,7 +51,7 @@ function setup(app) {
       navigator.geolocation.getCurrentPosition(
         (p) => {
           const lat = p.coords.latitude, lng = p.coords.longitude;
-          if (near(lat, lng)) { status = 'here'; publish(lat, lng, true); } else status = 'far';
+          if (near(lat, lng)) { status = 'here'; publish(lat, lng, true, +p.coords.accuracy || 0); } else status = 'far';
         },
         (e) => { status = e && e.code === 1 ? 'denied' : e && e.code === 3 ? 'timeout' : 'unavailable'; },
         // a position up to a minute old is fine for "how many minutes on foot", and so is a coarse one

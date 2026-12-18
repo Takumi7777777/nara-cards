@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { rnd, SRGB, tones } from './util.js';
 import { PLACES, pad } from './data.js';
-import { CW, CH, scratch, sx, plain, photoDepth } from './faces.js';
+import { CW, CH, PH, scratch, sx, plain, photoDepth } from './faces.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, Math.min(innerWidth, innerHeight) < 600 ? 1.6 : 2));   // phones: fewer pixels, steadier frames
@@ -59,7 +59,7 @@ const CARD_W = 3, CARD_H = CARD_W * CH / CW;
 const cardGeo = new THREE.PlaneGeometry(CARD_W, CARD_H, 24, 32);
 const CARD_VS = `
   uniform float uBend, uLift;
-  varying vec2 vUv; varying vec3 vWN; varying vec3 vWP;
+  varying vec2 vUv; varying vec3 vWN; varying vec3 vWP; varying vec3 vWT; varying float vLean;
   void main(){
     vUv = uv;
     vec3 p = position;
@@ -68,13 +68,23 @@ const CARD_VS = `
     vec3 n = normalize(vec3(-uBend * bx * 0.75, 0.0, 1.0));
     vec4 wp = modelMatrix * vec4(p, 1.0);
     vWP = wp.xyz; vWN = normalize(mat3(modelMatrix) * n);
+    // for a second picture (app.second): the card's own "to the right", and how far the camera stands to that side of the card's middle
+    vWT = normalize(mat3(modelMatrix) * vec3(1.0, 0.0, 0.0));
+    vLean = dot(normalize(cameraPosition - modelMatrix[3].xyz), vWT);
     gl_Position = projectionMatrix * viewMatrix * wp;
   }`;
 // uArt0 / uArt1: the picture's window on the front face, in uv (photo cards and the "next" card differ).
 // uLoad: 0 while the photo is still on its way (the window shows uTint), 1 once it has arrived.
+// uFront2 / uBack2, uHas2, uRule, uRule2: a second picture for a face, shown instead of the first as the card is
+// leaned to one side (app.second, in core.js; the numbers of the rule are explained at SECOND below). A face with
+// no second picture, or a rule whose amount is 0, never enters that branch: the card is drawn exactly as before.
 const CARD_FS = `
   uniform sampler2D uFront, uBack, uDepth; uniform float uOpacity, uDim, uMirror, uFloorY, uLoad; uniform vec2 uSize, uTilt, uArt0, uArt1; uniform vec3 uTint;
-  varying vec2 vUv; varying vec3 vWN; varying vec3 vWP;
+  uniform sampler2D uFront2, uBack2; uniform vec2 uHas2; uniform vec4 uRule; uniform vec3 uRule2;
+  varying vec2 vUv; varying vec3 vWN; varying vec3 vWP; varying vec3 vWT; varying float vLean;
+  // how much of [0, x] the second picture covers when it fills the first b of every stripe
+  // (not called "under": main() has a local variable of that name, and some phone drivers will not have a function and a variable share one)
+  float covered(float x, float b){ return floor(x) * b + min(fract(x), b); }
   float sdRound(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
   void main(){
     vec2 p = (vUv - 0.5) * uSize;
@@ -106,6 +116,29 @@ const CARD_FS = `
       uv = clamp(vUv + k * (h - 0.5), uArt0 + 0.002, uArt1 - 0.002);
     }
     vec3 col = front ? texture2D(uFront, uv).rgb : texture2D(uBack, vec2(1.0 - vUv.x, vUv.y)).rgb;
+    // a second picture on this face: it takes over as the card is leaned to the left or to the right.
+    // lean = sine of the angle between the line of sight and the card's upright middle plane (at the card's centre,
+    // plus a share, uRule2.x, of how that differs from pixel to pixel: the change then sweeps across the card).
+    // off = that angle, counted from the rule's zero point (uRule2.z: straight on unless a part has moved it).
+    // b = how far the change has got, 0..1. With stripes (uRule.w of them across the card), b is the share of every
+    // stripe the second picture fills, growing from the side the card is leaned to; without, the two simply cross-fade.
+    float rib = 0.0;
+    if ((front ? uHas2.x : uHas2.y) > 0.5 && uRule.x > 0.0) {
+      float lean = mix(vLean, dot(normalize(cameraPosition - vWP), normalize(vWT)), uRule2.x);
+      float off = asin(clamp(lean, -1.0, 1.0)) - uRule2.z;
+      float b = clamp((abs(off) - uRule.y) / max(uRule.z - uRule.y, 1e-4), 0.0, 1.0) * uRule.x, k2 = b;
+      if (uRule.w > 0.5) {
+        float xs = vUv.x * uRule.w * (off < 0.0 ? -1.0 : 1.0), w = max(fwidth(xs), 1e-4);
+        k2 = (covered(xs + w * 0.5, b) - covered(xs - w * 0.5, b)) / w;          // exact coverage of this pixel: no jagged stripes
+        // each stripe is a tiny rounded lens: a thin line of light on it that slides across as the card leans,
+        // and a darker groove where two of them meet (fading out where the stripes get too fine to draw)
+        float u = fract(vUv.x * uRule.w), fine = 1.0 - smoothstep(0.25, 0.6, w);
+        float at = u - 0.5 - clamp(lean * 1.6, -0.36, 0.36);
+        rib = (exp(-at * at * 90.0) - 0.22 * exp(-(0.5 - abs(u - 0.5)) * 14.0)) * uRule2.y * uRule.x * fine;
+      }
+      vec4 c2 = front ? texture2D(uFront2, uv) : texture2D(uBack2, vec2(1.0 - vUv.x, vUv.y));
+      col = mix(col, c2.rgb, c2.a * k2);
+    }
     // a photo that has just arrived fades up out of the placeholder colour
     vec2 ac = ((uArt0 + uArt1) * 0.5 - 0.5) * uSize, ah = (uArt1 - uArt0) * 0.5 * uSize;
     float inArt = front ? 1.0 - smoothstep(-0.006, 0.006, sdRound(p - ac, ah, ${(26 / CW * CARD_W).toFixed(4)})) : 0.0;
@@ -123,6 +156,7 @@ const CARD_FS = `
     vec3 foil = 0.5 + 0.5 * cos(6.2831 * (vec3(0.0, 0.33, 0.67) + ph));
     col += foil * ia.x * ia.y * (front ? 1.0 : 0.0) * (0.012 + 0.07 * fres + 0.16 * spec);
     col += vec3(1.0, 0.97, 0.92) * (spec * 0.3 + fres * 0.08);
+    col += vec3(1.0, 0.97, 0.92) * rib * (0.35 + 0.65 * max(dot(N, L), 0.0) + 2.0 * spec);   // (rib is 0 unless a second picture is in play)
     col = mix(col, vec3(1.0), smoothstep(-0.02, 0.0, d) * 0.18);  // hairline edge
     float fade = uMirror > 0.5 ? pow(smoothstep(uFloorY - 2.0, uFloorY, vWP.y), 2.0) * 0.28 : 1.0;
     gl_FragColor = vec4(col, a * uOpacity * fade);
@@ -131,9 +165,44 @@ const CARD_FS = `
 
 const shadowTex = (() => {
   const c = document.createElement('canvas'); c.width = 256; c.height = 340;
-  const g = c.getContext('2d'); g.filter = 'blur(22px)'; g.fillStyle = 'rgba(0,0,0,1)'; g.beginPath(); g.roundRect(50, 50, 156, 240, 20); g.fill();
+  const g = c.getContext('2d'), soft = 'filter' in g; let x = 50;
+  if (soft) g.filter = 'blur(22px)';
+  else { x -= 1000; g.shadowColor = '#000'; g.shadowBlur = 44; g.shadowOffsetX = 1000; }   // Safari has no canvas filter: the shape is drawn off the canvas and only its shadow falls on it (44 = the same softness)
+  g.fillStyle = 'rgba(0,0,0,1)'; g.beginPath(); g.roundRect(x, 50, 156, 240, 20); g.fill();
   return new THREE.CanvasTexture(c);
 })();
+
+// ---- a second picture per face (what parts reach as app.second). One rule for all cards:
+// SECOND.rule = (amount, from, to, stripes) and SECOND.more = (sweep, sheen, center); the angles in radians.
+//   amount   0 = the second picture never shows (as if there were none) … 1 = the lean alone decides
+//   from, to the lean, in degrees to the left or right of the zero point, at which the change begins and at which it is complete
+//   center   the zero point: the lean (degrees, signed as secondLean gives it) that counts as "not leaned". 0 = straight on
+//   stripes  how many upright stripes across the card the change runs along; 0 = a plain cross-fade
+//   sweep    0 = the whole card changes at once … 1 = each point by its own line of sight (true perspective)
+//   sheen    how bright the fine line of light on every stripe is
+const RAD = Math.PI / 180;
+const SECOND = { rule: new THREE.Vector4(0, 6 * RAD, 14 * RAD, 0), more: new THREE.Vector3(0.3, 0, 0) };
+// a texture for a second picture, from a canvas the caller painted (same settings as every card face; sent to the GPU now, not at first sight)
+function secondTexture(canvas) {
+  const t = new THREE.CanvasTexture(canvas); t.colorSpace = SRGB; t.anisotropy = maxAniso; renderer.initTexture(t);
+  return t;
+}
+// show (or, with null, stop showing) a second picture on one face of a card: side = 'front' or 'back'
+function setSecond(c, side, tex) {
+  const k = side === 'back' ? 'uBack2' : 'uFront2', xy = side === 'back' ? 'y' : 'x';
+  for (const m of [c.mat, c.rmat]) { m.uniforms[k].value = tex || null; m.uniforms.uHas2.value[xy] = tex ? 1 : 0; }
+}
+const getSecond = (c, side) => c.mat.uniforms[side === 'back' ? 'uBack2' : 'uFront2'].value;
+// how far a card is leaned to the left or right as the camera sees it, in degrees: the very angle the shader goes by
+// (vLean above). 0 = seen straight on; the sign says to which side.
+const _lp = new THREE.Vector3(), _lt = new THREE.Vector3();
+function secondLean(c) {
+  c.mesh.updateWorldMatrix(true, false);
+  const m = c.mesh.matrixWorld;
+  _lt.setFromMatrixColumn(m, 0).normalize(); _lp.setFromMatrixPosition(m).sub(cam.position).negate().normalize();
+  return Math.asin(Math.max(-1, Math.min(1, _lp.dot(_lt)))) / RAD;
+}
+const ART = { ...PH, r: 26 };   // the photo's window on a photo card, with the radius of its corners
 
 const FLOOR_Y = -2.35;
 const mirrorM = new THREE.Matrix4().makeTranslation(0, FLOOR_Y, 0).multiply(new THREE.Matrix4().makeScale(1, -1, 1)).multiply(new THREE.Matrix4().makeTranslation(0, -FLOOR_Y, 0));
@@ -143,6 +212,7 @@ function makeCard(i) {
   const mk = (mirror) => new THREE.ShaderMaterial({
     uniforms: { uFront: { value: null }, uBack: { value: null }, uDepth: { value: photoDepth }, uArt0: { value: new THREE.Vector2() }, uArt1: { value: new THREE.Vector2(1, 1) },
       uTint: { value: new THREE.Color() }, uLoad: { value: 1 }, uTilt: { value: new THREE.Vector2() }, uOpacity: { value: 1 }, uDim: { value: 0 },
+      uFront2: { value: null }, uBack2: { value: null }, uHas2: { value: new THREE.Vector2() }, uRule: { value: SECOND.rule }, uRule2: { value: SECOND.more },
       uBend: { value: 0 }, uLift: { value: 0 }, uSize: { value: new THREE.Vector2(CARD_W, CARD_H) }, uMirror: { value: mirror }, uFloorY: { value: FLOOR_Y } },
     vertexShader: CARD_VS, fragmentShader: CARD_FS, side: THREE.DoubleSide, transparent: true, depthWrite: !mirror,
   });
@@ -203,4 +273,4 @@ function resize() {
 addEventListener('resize', resize); resize();
 
 export { renderer, scene, cam, bake, loadImage, average, bgScene, bgCam, bgMat, CARD_W, CARD_H, FLOOR_Y, mirrorM, makeCard, setFaces,
-  RING_R, RING_Z, floorGlow, bigK, bigE, bigN, camZ, camFlow };
+  RING_R, RING_Z, floorGlow, bigK, bigE, bigN, camZ, camFlow, SECOND, secondTexture, setSecond, getSecond, secondLean, ART };

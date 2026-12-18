@@ -28,7 +28,7 @@ const INFO_NOTE = '2026-11時点の情報です。訪問前に公式情報をご
 const LOAD_FAIL = '写真を読み込めませんでした';
 // the last card on the ring: an invitation, drawn in code (it has no photo of its own yet)
 const NEXT = { id: 'next', kind: 'next', name: 'あなたの一枚', nameEn: 'Your Photo', copy: '次の旅人へ、写真をつなごう。',
-  desc: 'このカードの写真は、前の旅人が撮ったもの。あなたが撮る一枚が、次の誰かの奈良になります。',
+  desc: 'あなたが撮る一枚が、次の誰かの奈良になります。',
   rows: [['STEP 1', '奈良で一枚、撮る'], ['STEP 2', 'カードにする'], ['STEP 3', '次の人へ渡す']],
   paper: '#1a1830', ink: '#efe9ff', accent: '#9d8cff', bg: ['#08071a', '#2c2458'], photos: [{}] };
 
@@ -52,7 +52,7 @@ const MAXP = Math.max(...PLACES.map((p) => p.photos.length));  // the thickest p
 const creditLine = (ph) => `Photo: ${ph.artist} / ${ph.license}`;
 const pad = (n) => String(n).padStart(2, '0');
 
-const ALL_TEXT = PLACES.map((p) => p.name + p.copy + p.desc + p.rows.flat().join('') + p.photos.map((ph) => (ph.artist ? creditLine(ph) : '')).join('')).join('') + '前の旅人' + INFO_NOTE + LOAD_FAIL;
+const ALL_TEXT = PLACES.map((p) => p.name + p.copy + p.desc + p.rows.flat().join('') + p.photos.map((ph) => (ph.artist ? creditLine(ph) : '')).join('')).join('') + INFO_NOTE + LOAD_FAIL;
 // The Japanese fonts arrive in slices, by character, so every character the cards will print is asked for before
 // anything is painted. (A part that prints new words on a card asks for them the same way: app.loadText.)
 const TYPE = [['900', 'Noto Serif JP'], ['700', 'Noto Serif JP'], ['400', 'Noto Sans JP'], ['700', 'Noto Sans JP'], ['900', 'Noto Sans JP']];

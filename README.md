@@ -14,9 +14,11 @@ The deck in your hand is one quiet place's pile of real photos: swipe to turn ov
 | Next / previous photo | Drag left / right, or flick | ← → or the mouse wheel |
 | Flip a card (about the place) | Tap the top card | Space |
 | Look closer | Press and hold the top card, then move | |
+| See the card's other picture | While holding it close, lean it left or right | |
 | 3D Flow mode (the ring of places) | The "3D Flow" button | F |
 | Turn the ring to another place | Drag left / right | ← → or the mouse wheel |
 | Open a place's pile of photos | Tap its cover card | Esc, Enter, Space or F opens the place in front |
+| Set where the day ends, and by when | Tap the 「終点」 mark on the floor of the ring | G |
 
 ## What's inside
 
@@ -49,10 +51,16 @@ parts/         one idea per file
   orbit.js       the orbit of light on the floor under the ring
   origin.js      where the walk starts from: Nara Park, or your real position within 5 km of it
   walk.js        minutes on foot to each place; puts the ring in that order, nearest first
-  time-card.js   prints 「徒歩 約14分」 on each cover card
+  time-card.js   prints 「徒歩 約14分」 on each cover card (resting by default)
   arc.js         the rim of the wheel: a line of light under the ring, lit for as long as the walk is
   arc-time-fixed.js   the walk as one number at the foot of the cover in front, counting as the ring turns
   arc-time-follow.js  the other way (resting by default): each place's minutes ride round with the ring
+  short-back.js  the back of a card in a few words
+  lenticular.js  hold a card close and lean it: the front fades into another photo, the back into the long text
+  goal.js        「終点」: where the day ends and by when, set with a card that rises from the floor of the ring
+  goal-reminder.js  the room turns to dusk as free time runs out, and that card comes up by itself
+  arrival.js     being there: the pile lights up and a few one-line cards appear (sample text, marked as such)
+  your-photo.js  「あなたの一枚」: put your own photo in, share or save the card as a picture; nothing is uploaded
   README.md      how parts work and how to write one (in Chinese)
 ```
 

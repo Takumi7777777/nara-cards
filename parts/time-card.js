@@ -4,7 +4,8 @@
 // The "next" card (あなたの一枚) is not a place to walk to, so nothing is printed on it.
 // Needs: walk (place.data.walkMinutes), and through it origin (app.data.origin.label).
 // Listens to: 'walk' and 'origin' (either one changing means the covers must be painted again).
-export default { name: 'time-card', needs: ['walk'], setup };
+// Resting since 2026-12-06: the author took the time off the cards. ?on=time-card brings it back.
+export default { name: 'time-card', needs: ['walk'], off: true, setup };
 
 // Where it goes on the 900 × 1260 card face. The core prints two small labels on one line under the photo
 // ("10 PHOTOS" on the left, "TAP TO OPEN →" on the right, baseline 1042), then the place's name and the credit.

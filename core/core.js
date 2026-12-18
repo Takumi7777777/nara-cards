@@ -3,10 +3,11 @@
 import * as THREE from 'three';
 import { Q, clamp, lerp, smooth, ease, outBack, damp, mod, TAU } from './util.js';
 import { PLACES, NP, creditLine, pad, loadText } from './data.js';
-import { renderer, scene, cam, bgScene, bgCam, bgMat, CARD_W, CARD_H, FLOOR_Y, mirrorM, RING_R, RING_Z, floorGlow, bigK, bigE, camZ, camFlow } from './scene.js';
-import { pile, ring, ORDER, SLOT, coverHooks, repaints, repaintCover, setOrder, deck, flowRot, mode, zoom,
-  place, NC, lastTop, setLastTop, jobs, paintCard, dealPile, frontPlace, showMode, openPlace, setMode } from './deck.js';
-import { mouse, mouseS, ray, ndc, drag } from './input.js';
+import { CW, CH } from './faces.js';
+import { renderer, scene, cam, bgScene, bgCam, bgMat, CARD_W, CARD_H, FLOOR_Y, mirrorM, RING_R, RING_Z, floorGlow, bigK, bigE, camZ, camFlow, SECOND, secondTexture, setSecond, getSecond, secondLean, ART } from './scene.js';
+import { pile, ring, ORDER, SLOT, coverHooks, backHooks, repaints, repaintCover, repaintBack, setOrder, deck, flowRot, mode, zoom,
+  place, NC, lastTop, setLastTop, jobs, paintCard, dealPile, addCards, repaintPile, countOf, frontPlace, showMode, openPlace, setMode, plainBack, fitPhoto, plainFront } from './deck.js';
+import { mouse, mouseS, ray, ndc, drag, tapHook } from './input.js';
 
 // ================================================================ what parts hear
 // The core says what is happening; parts listen with app.on(name, fn). A listener that throws is unplugged, so a
@@ -19,7 +20,7 @@ function emit(name, info) {
   }
 }
 // the names the core itself announces (a part may announce anything else: see app.emit)
-const CORE_EVENTS = ['tick', 'draw', 'resize', 'firstinput', 'mode', 'place', 'front', 'turn', 'order'];
+const CORE_EVENTS = ['tick', 'draw', 'resize', 'firstinput', 'mode', 'place', 'front', 'turn', 'order', 'tap'];
 
 let time = Q.has('t') ? +Q.get('t') : 0;
 
@@ -209,9 +210,10 @@ function tick(dt) {
     bigE[j].style.opacity = (near * (1 - fm) * (1 - clamp(Z))).toFixed(3);
     bigE[j].style.transform = `translateY(calc(-50% + ${(lean * 24).toFixed(1)}px))`;
   });
-  // counter: in the pile, photo n of this place's photos; on the ring, place n of all places
+  // counter: in the pile, photo n of this place's photos (a card a part added: +n of the added ones); on the ring, place n of all places
   const flow = mode.t > 0.5, front = frontPlace(), cur = clamp(Math.round(deck.x), 0, NC - 1);
-  const ck = flow ? `${pad(SLOT[front] + 1)} <span>/ ${pad(NP)}</span>` : `${pad(cur + 1)} <span>/ ${pad(NC)}</span>`;
+  const [cn, cOf, cPlus] = countOf(cur);
+  const ck = flow ? `${pad(SLOT[front] + 1)} <span>/ ${pad(NP)}</span>` : `${cPlus ? '+' : ''}${pad(cn)} <span>/ ${pad(cOf)}</span>`;
   if (ck !== countKey) countEl.innerHTML = countKey = ck;
 
   emit('draw', F);                                           // parts: everything is posed and coloured, about to be drawn
@@ -243,11 +245,25 @@ const state = {
   get ring() { return flowRot.x; },                     // how far the ring has turned, in places (1 = one cover further)
   get ringSpeed() { return flowRot.v; },                // places per second
   get zoom() { return zoom.x; },                        // 1 = the top card is held up close
+  // is the card on top showing its back, or on its way there or back? (true from the tap that turns it over until it has come all the way round again)
+  get flipped() { const c = pile[clamp(Math.round(deck.x), 0, NC - 1)]; return c.flipT > 0.5 || c.flip > 0.02; },
   get dragging() { return !!drag; },
   get floorY() { return floorGlow.position.y; },        // the floor's height right now (it sinks out of sight in deck mode)
 };
 const F = { dt: 0, state };                             // what 'tick' and 'draw' listeners receive
 const turned = (card, dir) => emit('turn', { dir, mesh: card.mesh, accent: card.col.accent });
+// A tap on the top card of the pile, announced just before the card flips. x, y say where on the card's face the tap
+// landed, in the units of the canvas a face is painted on (CW × CH, 0,0 = top left as you read that face); null when the tap only
+// counted as a hit because it was near enough. A part that calls stop() keeps the card from flipping.
+// (ray still holds the line of sight of this very tap: input.js aimed it in pick() a moment ago.)
+tapHook.ask = (i) => {
+  const c = pile[i], back = c.flipT > 0.5, hit = ray.intersectObject(c.mesh)[0];
+  let stopped = false;
+  emit('tap', { place: PLACES[place], index: i, back,
+    x: hit && hit.uv ? (back ? 1 - hit.uv.x : hit.uv.x) * CW : null, y: hit && hit.uv ? (1 - hit.uv.y) * CH : null,
+    stop() { stopped = true; } });
+  return stopped;
+};
 
 const _ts = new THREE.Vector3();
 const parts = [], running = [];
@@ -298,9 +314,56 @@ const app = {
     draw(fn) { coverHooks.push(fn); app.cover.repaint(); return app; },
     repaint() { PLACES.forEach((_, j) => repaintCover(j)); },
   },
+  // ---- backs: fn(ctx, place, kit) is asked first each time a back is painted and returns true if it painted the
+  // whole face (otherwise the core paints its own); repaint() asks for all of them again, one a frame
+  back: {
+    draw(fn) { backHooks.push(fn); app.back.repaint(); return app; },
+    repaint() { PLACES.forEach((_, j) => repaintBack(j)); },
+    // was that place's back painted by a part the last time it was painted? (false = it is the core's own back)
+    custom: (id) => !!(PLACES[index(id)] || {}).backOwn,
+    // the core's own back of a place, painted on a canvas of the caller's (CW × CH): no part is asked
+    plain(ctx, pl) { if (!PLACES.includes(pl)) return false; plainBack(ctx, pl); return true; },
+  },
+  // ---- a second picture on a face of a card in the pile in hand, taking over from the first as the card is leaned
+  // to the left or right. texture(canvas) makes one from a canvas the part painted (the part owns it and calls
+  // dispose() when done); show(i, side, tex) puts it on card i of the pile ('front' or 'back'; null takes it off);
+  // shown(i, side) reads it back. Where the second picture is transparent the first shows through. Dealing a pile
+  // takes every second picture off its cards. rule({ amount, from, to, center, stripes, sweep, sheen }) sets the one
+  // rule all cards share (any of the seven; see SECOND in scene.js). With amount 0, the default, nothing ever shows.
+  // lean(i) is how far card i is leaned right now, in degrees (signed): what from / to / center are measured in.
+  second: {
+    texture: secondTexture,
+    show(i, side, tex) { if (!pile[i] || i >= NC) return false; setSecond(pile[i], side, tex); return true; },
+    shown: (i, side) => (pile[i] ? getSecond(pile[i], side) : null),
+    lean: (i) => (pile[i] ? secondLean(pile[i]) : 0),
+    rule(r = {}) {
+      const rad = (deg, lo) => clamp(deg, lo, 89) * Math.PI / 180;
+      if (r.amount != null) SECOND.rule.x = clamp(r.amount);
+      if (r.from != null) SECOND.rule.y = rad(r.from, 0);
+      if (r.to != null) SECOND.rule.z = rad(r.to, 0);
+      if (r.center != null) SECOND.more.z = rad(r.center, -89);
+      if (r.stripes != null) SECOND.rule.w = Math.max(0, r.stripes);
+      if (r.sweep != null) SECOND.more.x = clamp(r.sweep);
+      if (r.sheen != null) SECOND.more.y = Math.max(0, r.sheen);
+      return app;
+    },
+    window: ART,                                         // the photo's window on a photo card: { x, y, w, h, r }
+    fit: fitPhoto,                                       // fit(ctx, image, photo): the photo into that window, cropped as the core crops it
+    // front(ctx, place, photo, image): the whole front of that photo's own card (photo, its number, the place's name,
+    // its own credit) on a canvas of the caller's (CW × CH). For a second picture that is another photo: the credit
+    // printed under it is then that photo's. false if the photo is not one of that place's.
+    front: (ctx, pl, ph, im) => PLACES.includes(pl) && plainFront(ctx, pl, ph, im),
+  },
   loadText,
   // ---- which pile is in hand
-  open(id) { const j = index(id); if (j < 0 || !started) return false; openPlace(j); return true; },
+  // open(id, at): with a second argument the pile is dealt again even if it is already in hand, card number `at` on top
+  open(id, at) { const j = index(id); if (j < 0 || !started) return false; openPlace(j, at); return true; },
+  // ---- cards of a part's own in a place's pile: add(id, card or cards) takes effect the next time that pile is
+  // dealt; repaint() paints the ones in hand again, one a frame
+  pile: {
+    add(id, cards) { const j = index(id); return j >= 0 && addCards(j, [].concat(cards)); },
+    repaint() { repaintPile(); },
+  },
   startWith(id) { const j = index(id); if (j >= 0) firstPlace = j; return app; },
   // ---- window.__cards: add a read-only entry for tests and for looking around in the console
   debug(name, get) { Object.defineProperty(cards, name, { get, enumerable: true, configurable: true }); return app; },
