@@ -6,6 +6,8 @@
 <title>Nara Cards</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="./visit-planner.css">
+<link rel="stylesheet" href="./visit-map.css">
+<link rel="stylesheet" href="./mobile.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Noto+Serif+JP:wght@700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -36,10 +38,19 @@
   .bigen i { display: block; width: 36px; height: 1px; background: rgba(243, 239, 230, .4); margin-top: 22px; }
   @media (max-width: 1000px) { .bigen { display: none; } }
   @media (max-height: 480px) { .hint { display: none; } }
-  .hint span { margin: 0 10px; opacity: .35; }
+  .hint { font: 500 13px 'Noto Sans JP', sans-serif; letter-spacing: .04em; text-transform: none; color: var(--text); }
+  .environment-badge { position: fixed; z-index: 4; top: 16px; left: 50%; transform: translateX(-50%);
+    padding: 5px 10px; border-radius: 18px; background: rgba(20,17,14,.82); color: #f3efe6;
+    font: 500 12px/1.5 'Noto Sans JP', sans-serif; white-space: nowrap; }
+  .environment-badge a { color: #d3c7b4; font-size: 10px; }
+  .touch-hint { display: none; }
+  @media (pointer: coarse) { .touch-hint { display: inline; } .mouse-hint { display: none; } }
   @media (max-width: 720px) {
     .top, .bottom { padding: 16px; }
-    .bigen, .hint { display: none; }
+    .bigen { display: none; }
+    .environment-badge { top: 100px; font-size: 10px; max-width: calc(100vw - 24px); white-space: normal; text-align: center; }
+    .hint { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+      padding: 6px 12px; border-radius: 20px; background: rgba(20,17,14,.72); }
   }
 </style>
 <script type="importmap">
@@ -49,10 +60,10 @@
 <body>
 <div id="bgtext"></div>
 <div class="ui labels" id="labels"></div>
-<div class="ui top mono"><span><b>NARA</b> · 奈良めぐりカード</span><span class="count" id="count">01 <span>/ 10</span></span></div>
+<div class="ui top mono"><span><b>NARA</b> · 奈良めぐりカード</span><span class="top-tools"><a class="phone-preview-link" href="./phone.html">スマホ表示</a><span class="count" id="count">01 <span>/ 10</span></span></span></div>
 <div class="ui bottom mono">
-  <span class="left"><span class="hint">← Drag →<span>/</span>Tap · flip<span>/</span>Hold · look closer<span>/</span>F · Flow</span></span>
-  <span class="modes"><button id="mDeck" class="on">Deck</button><button id="mFlow">3D Flow</button></span>
+  <span class="left"><span class="hint"><span class="mouse-hint">左右にドラッグ</span><span class="touch-hint">左右にスワイプ</span> · タップで詳細</span></span>
+  <span class="modes" aria-label="カードの表示方法"><button id="mDeck" class="on" aria-pressed="true" title="カードを1枚ずつめくる">1枚ずつ</button><button id="mFlow" aria-pressed="false" title="カードを立体的に並べて見る">立体一覧</button></span>
 </div>
 
 <!-- The page is put together in app.js (the list of parts); the animation itself lives in core/. -->

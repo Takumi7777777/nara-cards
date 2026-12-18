@@ -431,6 +431,206 @@
      "height": 733
     }
    ]
+  },
+  "ukimido": {
+   "name": "浮見堂",
+   "nameEn": "Ukimido",
+   "kind": "spot",
+   "cover": "cover.jpg",
+   "objectPosition": "50% 50%",
+   "dominantColor": "#778779",
+   "photos": [
+    {
+     "file": "photos/ukimido/cover.jpg",
+     "title": "Ukimi-do - Nara Park - Nara, Japan - DSC07462.jpg",
+     "artist": "Daderot",
+     "license": "CC0 1.0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Ukimi-do_-_Nara_Park_-_Nara%2C_Japan_-_DSC07462.jpg",
+     "width": 1400,
+     "height": 933
+    },
+    {
+     "file": "photos/ukimido/02-extra.jpg",
+     "title": "Ukimi-do - Nara Park - Nara, Japan - DSC07448.jpg",
+     "artist": "Daderot",
+     "license": "CC0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Ukimi-do_-_Nara_Park_-_Nara%2C_Japan_-_DSC07448.jpg",
+     "width": 1400,
+     "height": 672
+    },
+    {
+     "file": "photos/ukimido/03-extra.jpg",
+     "title": "Ukimi-do - Nara Park - Nara, Japan - DSC07452.jpg",
+     "artist": "Daderot",
+     "license": "CC0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Ukimi-do_-_Nara_Park_-_Nara%2C_Japan_-_DSC07452.jpg",
+     "width": 1400,
+     "height": 933
+    },
+    {
+     "file": "photos/ukimido/04-extra.jpg",
+     "title": "Ukimi-do - Nara Park - Nara, Japan - DSC07454.jpg",
+     "artist": "Daderot",
+     "license": "CC0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Ukimi-do_-_Nara_Park_-_Nara%2C_Japan_-_DSC07454.jpg",
+     "width": 1400,
+     "height": 639
+    }
+   ]
+  },
+  "yoshikien": {
+   "name": "吉城園",
+   "nameEn": "Yoshikien",
+   "kind": "spot",
+   "cover": "cover.jpg",
+   "objectPosition": "50% 50%",
+   "dominantColor": "#66794e",
+   "photos": [
+    {
+     "file": "photos/yoshikien/cover.jpg",
+     "title": "Yoshikien garden, Nara - Mar 13, 2022.jpg",
+     "artist": "coniferconifer",
+     "license": "CC BY 2.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Yoshikien_garden%2C_Nara_-_Mar_13%2C_2022.jpg",
+     "width": 1400,
+     "height": 788
+    },
+    {
+     "file": "photos/yoshikien/02-extra.jpg",
+     "title": "Nara Yoshikien Ike Garden.jpg",
+     "artist": "Kochizufan",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Nara_Yoshikien_Ike_Garden.jpg",
+     "width": 1400,
+     "height": 1050
+    },
+    {
+     "file": "photos/yoshikien/03-extra.jpg",
+     "title": "Nara Yoshikien Koke Garden.jpg",
+     "artist": "Kochizufan",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Nara_Yoshikien_Koke_Garden.jpg",
+     "width": 1400,
+     "height": 1050
+    }
+   ]
+  },
+  "isuien": {
+   "name": "依水園",
+   "nameEn": "Isuien",
+   "kind": "spot",
+   "cover": "cover.jpg",
+   "objectPosition": "50% 50%",
+   "dominantColor": "#708253",
+   "photos": [
+    {
+     "file": "photos/isuien/cover.jpg",
+     "title": "Isuien garden in Nara (11140634814).jpg",
+     "artist": "KimonBerlin",
+     "license": "CC BY-SA 2.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Isuien_garden_in_Nara_%2811140634814%29.jpg",
+     "width": 1400,
+     "height": 933
+    },
+    {
+     "file": "photos/isuien/02-extra.jpg",
+     "title": "Isuien garden in Nara (11140708553).jpg",
+     "artist": "KimonBerlin",
+     "license": "CC BY-SA 2.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Isuien_garden_in_Nara_%2811140708553%29.jpg",
+     "width": 1400,
+     "height": 933
+    },
+    {
+     "file": "photos/isuien/03-extra.jpg",
+     "title": "Isuien et Nandaimon à Nara, Japon.jpg",
+     "artist": "NEAULT",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Isuien_et_Nandaimon_%C3%A0_Nara%2C_Japon.jpg",
+     "width": 1400,
+     "height": 1050
+    }
+   ]
+  },
+  "noborioji": {
+   "name": "登大路園地",
+   "nameEn": "Noborioji Enchi",
+   "kind": "spot",
+   "cover": "cover.jpg",
+   "objectPosition": "50% 50%",
+   "dominantColor": "#73835e",
+   "photos": [
+    {
+     "file": "photos/noborioji/cover.jpg",
+     "title": "Noborioji-enchi @ Nara (13324621073).jpg",
+     "artist": "Guilhem Vellut",
+     "license": "CC BY 2.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Noborioji-enchi_%40_Nara_%2813324621073%29.jpg",
+     "width": 1400,
+     "height": 1050
+    },
+    {
+     "file": "photos/noborioji/02-extra.jpg",
+     "title": "Deer of Nara 2015-10-13 01.jpg",
+     "artist": "John Gillespie",
+     "license": "CC BY-SA 2.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Deer_of_Nara_2015-10-13_01.jpg",
+     "width": 1400,
+     "height": 933
+    }
+   ]
+  },
+  "sarusawa": {
+   "name": "猿沢池",
+   "nameEn": "Sarusawa Pond",
+   "kind": "spot",
+   "cover": "cover.jpg",
+   "objectPosition": "50% 50%",
+   "dominantColor": "#73835e",
+   "photos": [
+    {
+     "file": "photos/sarusawa/cover.jpg",
+     "title": "Sarusawaike 02.jpg",
+     "artist": "Higa4",
+     "license": "CC0 1.0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Sarusawaike_02.jpg",
+     "width": 1400,
+     "height": 1050
+    },
+    {
+     "file": "photos/sarusawa/02-extra.jpg",
+     "title": "Sarusawa-ike in Nara.jpg",
+     "artist": "Cun Cun",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Sarusawa-ike_in_Nara.jpg",
+     "width": 1280,
+     "height": 960
+    },
+    {
+     "file": "photos/sarusawa/03-extra.jpg",
+     "title": "Sarusawaike 01.jpg",
+     "artist": "Haruo.takagi",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Sarusawaike_01.jpg",
+     "width": 1280,
+     "height": 961
+    }
+   ]
   }
  }
 }

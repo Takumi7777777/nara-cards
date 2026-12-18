@@ -266,7 +266,7 @@ const camFlow = new THREE.Vector3(0, 2.6, 13.2);
 function resize() {
   renderer.setSize(innerWidth, innerHeight);
   cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
-  camZ = Math.max(10.4, 4.9 / (0.63 * cam.aspect));        // keep a whole card on narrow phones
+  camZ = Math.max(10.4, 4.9 / ((innerWidth <= 600 ? 0.78 : 0.63) * cam.aspect)); // larger cards on phones
   camFlow.set(0, 2.6, Math.max(13.2, 3.4 + 4.6 / (0.63 * cam.aspect)));
   bgMat.uniforms.uAsp.value = cam.aspect;
 }

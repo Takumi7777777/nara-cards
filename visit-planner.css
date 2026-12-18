@@ -22,5 +22,18 @@
 .planner-results h2 { font-size: 18px; margin: 0; }
 .planner-result { display: grid; gap: 3px; width: 100%; text-align: left; margin: 7px 0; padding: 10px; border: 1px solid #62594d; border-radius: 10px; color: #f3efe6; background: #302922; cursor: pointer; }
 .planner-result span, .planner-result small { color: #c6bdb0; }
+.planner-official { display: inline-block; margin: 0 0 8px 10px; color: #e4d2ad; font-size: 12px; }
+.planner-guidance { color: #f0cf91 !important; }
+.planner-note a { color: #e4d2ad; }
 .planner-note { margin: 13px 0 0; font-size: 11px; }
-@media (max-width: 520px) { .planner-launch { top: 10px; right: 10px; padding: 8px 11px; font-size: 12px; } }
+.planner-status { position: fixed; z-index: 4; top: 54px; left: 20px; display: grid; padding: 9px 14px; border: 1px solid #b5a88d; border-radius: 12px; background: #28231f; color: #f3efe6; pointer-events: none; }
+.planner-status strong { font-size: 23px; line-height: 1.3; color: #ffe0a3; }
+.planner-status span, .planner-status small { font-size: 11px; color: #d3c7b4; }
+.planner-status[hidden], .planner-notice[hidden], .planner-results[hidden] { display: none; }
+.planner-notice { position: fixed; z-index: 7; bottom: 76px; left: 50%; transform: translateX(-50%); box-sizing: border-box; width: min(420px, calc(100vw - 24px)); padding: 14px 18px; border: 1px solid #d0a764; border-radius: 14px; background: #30271e; color: #fff1d7; box-shadow: 0 6px 24px #0008; pointer-events: none; }
+.planner-notice strong, .planner-notice span { display: block; }
+.planner-notice strong { font-size: 26px; line-height: 1.35; color: #ffae72; }
+.planner-notice span { font-size: 14px; color: #f4dfc4; margin-top: 4px; }
+.planner-form .planner-minutes { font-size: 20px; font-weight: 700; padding: 12px; }
+.planner-clear { background: transparent; color: #d3c7b4; border: 0; cursor: pointer; font-size: 12px !important; }
+@media (max-width: 520px) { .planner-launch { top: 54px; right: 10px; padding: 8px 11px; font-size: 12px; } .planner-status { left: 10px; padding: 7px 10px; } .planner-status strong { font-size: 19px; } }

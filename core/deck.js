@@ -210,20 +210,27 @@ const countOf = (i) => pile[i].n || [i + 1, NC, false];
 // ---- Deck ↔ 3D Flow
 const frontPlace = () => ORDER[mod(Math.round(flowRot.t), NP)];   // the place facing you on the ring
 const bDeck = document.getElementById('mDeck'), bFlow = document.getElementById('mFlow');
-const showMode = () => { const m = mode.t > 0.5; bDeck.classList.toggle('on', !m); bFlow.classList.toggle('on', m); };
+const showMode = () => {
+  const m = mode.t > 0.5;
+  bDeck.classList.toggle('on', !m); bFlow.classList.toggle('on', m);
+  bDeck.setAttribute('aria-pressed', String(!m)); bFlow.setAttribute('aria-pressed', String(m));
+};
+const selectionGuard = { check: null };
 // leave the ring with place j's photos in hand (a new pile is dealt only if the place changed, or if the caller
 // says which card should be on top: then it is dealt again even for the same place)
 function openPlace(j, at) {
+  if (selectionGuard.check && !selectionGuard.check(PLACES[j])) return false;
   flowRot.t = Math.round(flowRot.t);
   if (j !== place || at != null) dealPile(j, at ?? 0);
   mode.t = 0; showMode();
+  return true;
 }
 function setMode(m) {
   if (m === 1) {
     if (mode.t < 0.5) { flowRot.x = flowRot.t = SLOT[place]; flowRot.v = 0; }   // the ring opens on the place in hand
     for (const c of pile) c.flipT = 0;
     zoom.t = 0; mode.t = 1; showMode();
-  } else if (mode.t > 0.5) openPlace(frontPlace());                        // going back takes whichever place is in front
+  } else if (mode.t > 0.5 && !openPlace(frontPlace())) { mode.t = 0; showMode(); }
 }
 
 // ---- Put the ring in a new order: place ids, in the order you meet them turning the ring to the right. Ids left
@@ -250,5 +257,5 @@ function setOrder(ids) {
   return turn;
 }
 
-export { pile, ring, ORDER, SLOT, coverHooks, backHooks, repaints, repaintCover, repaintBack, setOrder, deck, flowRot, mode, zoom,
+export { pile, ring, ORDER, SLOT, coverHooks, backHooks, repaints, repaintCover, repaintBack, setOrder, deck, flowRot, mode, zoom, selectionGuard,
   place, NC, lastTop, setLastTop, jobs, paintCard, dealPile, addCards, repaintPile, countOf, frontPlace, bDeck, bFlow, showMode, openPlace, setMode, plainBack, fitPhoto, plainFront };

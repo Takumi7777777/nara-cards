@@ -64,7 +64,7 @@ parts/         one idea per file
   README.md      how parts work and how to write one (in Chinese)
 ```
 
-The core never imports a part, and parts never import each other or the core: a part only uses the `app` object it is handed. To try a combination without editing anything, add `?off=sparks,motes` or `?only=credit` to the address. A part that says `off: true` is listed but resting; `?on=its-name` wakes it.
+The core never imports a part, and parts never import each other or the rendering core. Parts use the `app` object and shared calculation modules. To try a combination without editing anything, add `?off=sparks,motes` or `?only=credit` to the address. A part that says `off: true` is listed but resting; `?on=its-name` wakes it.
 
 `holo.html`, `seal.html` and `demo.html` are still single self-contained files.
 
@@ -88,3 +88,21 @@ python -m http.server 8000
 ```
 
 Then open http://localhost:8000/.
+
+## 寄り道の天候・明るさ
+
+奈良公園の固定座標を使い、Open-Meteo の時間別予報を15分ごとに取得します。利用者の位置情報は天気サービスへ送信しません。予報は到着予定時刻に合わせて候補の順位と注意表示に使います。雷雨予報時は屋外・屋外移動を伴う候補をおすすめ一覧から外します。
+
+日の出・日没・薄明は奈良公園の座標から概算します。街灯や現地の照度、警報は取得しません。予報を取得できない場合も時刻と明るさの目安を表示します。
+
+天気データは [Open-Meteo](https://open-meteo.com/) 提供、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) です。公開用途に応じて [API の利用条件](https://open-meteo.com/en/features#terms) を確認してください。
+
+判定のテストは `node --test tests/*.test.js` で実行できます。
+
+## 寄り道の地図
+
+「地図で見る」を開くと、出発地点、寄り道先、設定済みの目的地と徒歩経路を表示します。経路取得中や失敗時は位置関係を示す点線を表示します。
+
+地図表示には [Leaflet](https://leafletjs.com/) 1.9.4 と [OpenStreetMap](https://www.openstreetmap.org/copyright) の地図背景を使用します。地図背景は表示時に取得します。Google の徒歩経路リンクを開くと、選択した地点の座標が Google に送信されます。
+
+地図を開くと [FOSSGIS](https://routing.openstreetmap.de/about.html) の徒歩経路サービスに地点の座標が送信されます。現在地を使う場合は、送信を許可した画面内で自動取得します。サービス側ではリクエストを記録します。道路に沿う線と区間ごとの時間・距離を表示します。目的地を設定済みで道路までの距離が各地点80m以内の場合、取得した候補の時間判定にも反映します。道路までの接続時間は含みません。未取得の候補は概算です。

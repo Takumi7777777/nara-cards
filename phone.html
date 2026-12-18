@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>スマホ表示 · 奈良めぐりカード</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; background: #191612; color: #f3efe6;
+    font: 400 14px/1.5 'Noto Sans JP', system-ui, sans-serif; }
+  header { min-height: 68px; padding: 10px 18px; display: flex; align-items: center; justify-content: center;
+    gap: 12px; flex-wrap: wrap; }
+  header strong { font-size: 17px; }
+  a, select { color: #e4d2ad; }
+  select { background: #302922; border: 1px solid #746b5c; border-radius: 9px; padding: 7px; font: inherit; }
+  main { display: grid; justify-items: center; padding: 4px 12px 12px; }
+  .frame-space { position: relative; }
+  .phone { position: absolute; top: 0; left: 0; transform-origin: top left; padding: 9px; background: #070605;
+    border: 2px solid #746b5c; border-radius: 34px; box-shadow: 0 16px 48px #0008; }
+  iframe { display: block; border: 0; border-radius: 23px; background: #0d0b09; }
+  .note { margin: 8px 0 0; color: #bcb2a4; font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <a href="./index.html">カードに戻る</a>
+  <strong>スマホ表示</strong>
+  <label>画面サイズ
+    <select id="size">
+      <option value="360,780">小 360 × 780</option>
+      <option value="390,844" selected>標準 390 × 844</option>
+      <option value="430,932">大 430 × 932</option>
+    </select>
+  </label>
+</header>
+<main>
+  <div class="frame-space">
+    <div class="phone">
+      <iframe title="スマホ版の操作画面" src="./index.html?geo=off"></iframe>
+    </div>
+  </div>
+  <p class="note">奈良公園を出発地点とした操作プレビューです。</p>
+</main>
+<script>
+  const size = document.querySelector('#size'), frame = document.querySelector('iframe');
+  const phone = document.querySelector('.phone'), space = document.querySelector('.frame-space');
+  function resizePhone() {
+    const [width, height] = size.value.split(',').map(Number);
+    const available = innerHeight - document.querySelector('header').offsetHeight - 52;
+    const scale = Math.max(.25, Math.min(1, (innerWidth - 24) / (width + 22), available / (height + 22)));
+    frame.style.width = width + 'px'; frame.style.height = height + 'px';
+    phone.style.width = (width + 22) + 'px'; phone.style.height = (height + 22) + 'px';
+    phone.style.transform = 'scale(' + scale + ')';
+    space.style.width = ((width + 22) * scale) + 'px'; space.style.height = ((height + 22) * scale) + 'px';
+  }
+  size.addEventListener('change', resizePhone); addEventListener('resize', resizePhone); resizePhone();
+</script>
+</body>
+</html>

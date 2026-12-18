@@ -20,9 +20,12 @@ import goal from './parts/goal.js';
 import goalReminder from './parts/goal-reminder.js';
 import lenticular from './parts/lenticular.js';
 import visitPlanner from './parts/visit-planner.js';
+import environment from './parts/environment.js';
+import visitMap from './parts/visit-map.js';
 
 const app = createApp();
 
+app.use(environment);
 app.use(credit);   // the "Photo: author / licence" line at the bottom left of the page
 app.use(shortBack);   // the back of a card in a few words; ?back=2 the vertical layout; ?off=short-back shows the long back
 app.use(sparks);   // the burst of light when a photo is thrown out or pulled back
@@ -43,5 +46,6 @@ app.use(goal);          // 終点と時刻：地面の印. Where the day ends an
 app.use(goalReminder);  // 夕暮れと最後の呼び出し: the room turns to dusk as free time runs out, and the card rises to you by itself (needs goal)
 app.use(lenticular);   // hold a card up close and lean it: the back fades into the long introduction, the front into another photo of the place; ?front=sketch = into a pencil drawing of the same photo
 app.use(visitPlanner);  // Choose a destination, time budget and interests to find a suitable stop.
+app.use(visitMap);
 
 app.start();

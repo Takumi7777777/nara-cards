@@ -25,6 +25,7 @@
 //   ?goal=off (no end point, and the one kept on this device is not read)   ?now=HH:MM   ?rate=60 (1 s = 1 min)
 //   ?hand / ?hand=back: open with the card already in hand (for screenshots).
 // The card is this part's own flat mesh, not one of the core's cards: it has no bend, no gloss, no reflection.
+import { routeMinutes } from '../core/walking-route.js';
 export default { name: 'goal', needs: ['walk'], setup };
 
 // The end points to choose from: id / label / lat / lng copied as they stand from
@@ -43,10 +44,15 @@ const STACK = [null, ...DEST];   // the pile in hand: 「なし」 first, then t
 // The four places: lat, lng and stayMin (minutes one stays) copied from nara-echo/src/backend/seed.ts.
 // (parts/walk.js has the same coordinates: parts do not import each other, so each keeps its own copy.)
 const SPOT = {
-  'kyobate-station': [34.66986, 135.82883, 20],
-  'irie-photo-museum': [34.67559, 135.84542, 50],
-  'shiga-naoya-house': [34.67778, 135.84363, 40],
-  'futaiji': [34.69478, 135.81252, 30],
+  'noborioji': [34.68352, 135.8333, 15, 5],
+  'sarusawa': [34.68144, 135.83096, 15, 5],
+  'ukimido': [34.6799849, 135.8385572, 15, 5],
+  'yoshikien': [34.685455, 135.836368, 30, 10],
+  'isuien': [34.685646, 135.837674, 40, 15],
+  'kyobate-station': [34.66986, 135.82883, 20, 5],
+  'irie-photo-museum': [34.67559, 135.84542, 50, 15],
+  'shiga-naoya-house': [34.67778, 135.84363, 40, 15],
+  'futaiji': [34.69478, 135.81252, 30, 10],
 };
 // The same estimate as parts/walk.js: straight-line distance × 1.3 ÷ 80 m a minute, rounded, never less than 1.
 function distanceM(a, b) {
@@ -107,7 +113,7 @@ function setup(app) {
   } else {
     const s = store.read();
     if (s && byId(s.dest) && (s.at === null || Number.isFinite(s.at)) && (s.dest !== 'origin' || (Array.isArray(s.home) && s.home.every(Number.isFinite)))) {
-      if (s.at !== null && s.at < now() - GRACE * MIN) store.drop(); else { set = { dest: s.dest, at: s.at, home: s.home || null }; stored = true; }
+      if (s.at !== null && s.at < now() - GRACE * MIN) store.drop(); else { set = { dest: s.dest, at: s.at, home: s.home || null, quick: !!s.quick }; stored = true; }
     }
   }
   // where an end point is. 「出発地に戻る」 is the start point kept with the setting, or today's start point while choosing.
@@ -118,10 +124,15 @@ function setup(app) {
   const backTo = (p) => { const h = state.place; return Math.max(walk(here(), p), h && SPOT[h.id] ? walk(ll(h.id), p) : 0); };
 
   // ---------------------------------------------------------------- the sums, once a second
-  const C = { left: 0, back: 0, slack: 0, phase: 'none', late: {}, need: {} };
+  const C = { left: 0, back: 0, slack: 0, phase: 'none', late: {}, need: {}, parts: {} };
+  const routeEstimates = new Map();
+  const routeKey = (d) => {
+    const o = here(), target = d && where(d);
+    return o && target ? [o.lat, o.lng, target.lat, target.lng].join('|') : '';
+  };
   let sig = '';
   function compute() {
-    C.late = {}; C.need = {};
+    C.late = {}; C.need = {}; C.parts = {};
     if (set && set.at !== null && (set.at - now()) / MIN < -GRACE && !inHand()) { set = null; store.drop(); }   // long past: forget it
     if (!set) { C.left = C.back = C.slack = 0; C.phase = 'none'; for (const p of spots) delete p.data.goalNeed; }
     else {
@@ -129,12 +140,21 @@ function setup(app) {
       C.back = backTo(d); C.left = timed ? (set.at - now()) / MIN : 0; C.slack = timed ? C.left - C.back : 0;
       C.phase = !timed ? 'none' : C.left <= 0 ? 'over' : C.slack <= 0 ? 'last' : 'ok';   // no time: no phase, and no place is late
       // time only: opening hours and closing days are not looked at (nothing here has checked them)
-      for (const p of spots) { const n = p.data.walkMinutes + SPOT[p.id][2] + walk(ll(p.id), d); p.data.goalNeed = C.need[p.id] = n; C.late[p.id] = timed && n > C.left; }
+      for (const p of spots) {
+        const saved = routeEstimates.get(p.id);
+        const route = saved?.key === routeKey(byId(set.dest)) ? saved.legs : null;
+        const walkTo = route ? routeMinutes(route[0].seconds) : p.data.walkMinutes;
+        const walkOn = route ? routeMinutes(route[1].seconds) : walk(ll(p.id), d);
+        const stay = stayFor(p.id), n = walkTo + stay + walkOn;
+        C.parts[p.id] = { walkTo, walkOn, stay, source: route ? 'route' : 'estimate' };
+        p.data.goalNeed = C.need[p.id] = n; C.late[p.id] = timed && n > C.left;
+      }
     }
-    const s = set ? `${set.dest}|${set.at}|${C.phase}|${spots.map((p) => +C.late[p.id]).join('')}` : '';
+    const s = set ? `${set.dest}|${set.at}|${C.phase}|${spots.map(p => [C.need[p.id], C.parts[p.id]?.walkTo, C.parts[p.id]?.walkOn, C.parts[p.id]?.source, +C.late[p.id]].join(':')).join('|')}` : '';
     if (s === sig) return;
     sig = s; app.cover.repaint(); app.emit('goal', G);
   }
+  function stayFor(id) { return set?.quick ? (SPOT[id][3] ?? 10) : SPOT[id][2]; }
 
   // ---------------------------------------------------------------- covers of places that no longer fit
   app.cover.draw((c, place) => {
@@ -587,12 +607,37 @@ function setup(app) {
       if (!byId(id) || !Number.isFinite(minutes) || minutes <= 0 || minutes > 1440) return false;
       if (handT) putBack();
       const o = here();
-      set = { dest: id, at: Math.round(now() + minutes * MIN), home: id === 'origin' ? [o.lat, o.lng] : null };
+      set = { dest: id, at: Math.round(now() + minutes * MIN), home: id === 'origin' ? [o.lat, o.lng] : null, quick: minutes <= 45 };
       store.write(); compute();
       return true;
     },
+    stay: id => SPOT[id] ? stayFor(id) : null,
+    breakdown(id) {
+      const p = spots.find(p => p.id === id);
+      if (!set?.at || !p || !Number.isFinite(p.data.walkMinutes) || !Number.isFinite(C.need[id])) return null;
+      const { walkTo, stay, walkOn, source } = C.parts[id], total = C.need[id];
+      return { walkTo, stay, walkOn, source, total,
+        remaining: Math.max(0, Math.ceil(C.left)), slack: C.left < total ? -Math.ceil(total - C.left) : Math.ceil(C.left) - total,
+        destination: byId(set.dest).label };
+    },
+    setWalkingRoute(id, legs) {
+      if (!set || !SPOT[id] || !Array.isArray(legs) || legs.length !== 2 ||
+          !legs.every(l => Number.isFinite(l?.seconds) && l.seconds >= 0)) return false;
+      routeEstimates.set(id, { key: routeKey(byId(set.dest)), legs: legs.map(l => ({ seconds: l.seconds })) });
+      compute(); return true;
+    },
+    availableStay(id) {
+      if (!set?.at || !Number.isFinite(C.need[id]) || !SPOT[id]) return null;
+      return Math.max(0, Math.floor(C.left - (C.need[id] - stayFor(id))));
+    },
+    clear() { if (handT) putBack(); set = null; store.drop(); compute(); },
     get on() { return !!set; }, get id() { return set ? set.dest : null; }, get label() { return set ? byId(set.dest).label : null; },
-    get at() { return set ? set.at : null; }, get left() { return C.left; }, get back() { return C.back; }, get slack() { return C.slack; },
+    get destinationPoint() {
+      if (!set) return null;
+      const p = where(byId(set.dest));
+      return { lat: p.lat, lng: p.lng };
+    },
+    get at() { return set ? set.at : null; }, get now() { return now(); }, get left() { return C.left; }, get back() { return C.back; }, get slack() { return C.slack; },
     get phase() { return C.phase; }, late: (id) => !!C.late[id], get inHand() { return inHand(); },
     get preview() {
       if (!handT) return null;

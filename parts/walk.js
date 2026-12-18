@@ -8,6 +8,11 @@ export default { name: 'walk', needs: ['origin'], setup };
 
 // Where the places are: lat / lng copied as they stand from nara-echo/src/backend/seed.ts (the author checked those).
 const LAT_LNG = {
+  'noborioji': [34.68352, 135.8333],
+  'sarusawa': [34.68144, 135.83096],
+  'ukimido': [34.6799849, 135.8385572],
+  'yoshikien': [34.685455, 135.836368],
+  'isuien': [34.685646, 135.837674],
   'kyobate-station': [34.66986, 135.82883],
   'irie-photo-museum': [34.67559, 135.84542],
   'shiga-naoya-house': [34.67778, 135.84363],
@@ -26,6 +31,10 @@ const walkMinutes = (m) => Math.max(1, Math.round(m * 1.3 / 80));
 function setup(app) {
   // the places this part can say something about, in the order they are written in the core
   const known = app.places.filter((p) => p.kind === 'place' && LAT_LNG[p.id]);
+  for (const p of known) {
+    const [lat, lng] = LAT_LNG[p.id];
+    p.data.point = Object.freeze({ lat, lng });
+  }
   const minutes = () => Object.fromEntries(known.map((p) => [p.id, p.data.walkMinutes]));
 
   function update(origin) {

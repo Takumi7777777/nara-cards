@@ -71,11 +71,11 @@ const release = (e) => {
     let v = 0;
     const now = performance.now(), recent = vel.filter(([t]) => now - t < 120);
     if (recent.length > 1) { const [t0, x0] = recent[0], [t1, x1] = recent[recent.length - 1]; v = (x1 - x0) / Math.max(8, t1 - t0) * 1000; }
-    // one photo per gesture, like a real pile: past 30% of a card, or a flick, moves one; otherwise spring back
+    // A short swipe or flick advances one photo.
     const s0 = Math.round(d.d0), off = deck.t - s0;
     let tgt = s0;
-    if (off > 0.3 || v > 1.1) tgt = s0 + 1;
-    if (off < -0.3 || v < -1.1) tgt = s0 - 1;
+    if (off > 0.2 || v > 1.1) tgt = s0 + 1;
+    if (off < -0.2 || v < -1.1) tgt = s0 - 1;
     if (Math.abs(off) > 1.5) tgt = Math.round(deck.t);         // a very long drag can carry further
     deck.t = clamp(tgt, 0, NC - 1);
     deck.v = clamp(v, -8, 8);
@@ -84,7 +84,13 @@ const release = (e) => {
   } else flowRot.t = Math.round(flowRot.t);
 };
 addEventListener('pointerup', release);
-addEventListener('pointercancel', release);
+addEventListener('pointercancel', (e) => {
+  if (!e.isPrimary || !drag) return;
+  clearTimeout(holdTimer);
+  drag = null; zoom.t = 0;
+  deck.t = clamp(Math.round(deck.t), 0, NC - 1);
+  flowRot.t = Math.round(flowRot.t);
+});
 // A tap on the top card is offered to the parts first: core.js fills in tapHook.ask, which announces 'tap' and says
 // whether a part asked for the card not to flip. (This file cannot import core.js, which imports this one: hence a hook.)
 const tapHook = { ask: null };
@@ -104,6 +110,7 @@ addEventListener('wheel', (e) => {
   else flowRot.t = Math.round(flowRot.t) + Math.sign(dv);
 }, { passive: true });
 addEventListener('keydown', (e) => {
+  if (e.target instanceof Element && e.target.closest('button, input, select, textarea, dialog')) return;
   const flow = mode.t > 0.5;
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     const s = e.key === 'ArrowRight' ? 1 : -1;

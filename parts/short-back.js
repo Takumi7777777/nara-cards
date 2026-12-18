@@ -1,3 +1,4 @@
+import { openingStatus } from '../core/opening-hours.js';
 // parts/short-back.js: the back of a card in a few words. One sentence about the place, then three facts in their
 // shortest form (時間 / 料金 / 滞在) and one very short line saying to check before going.
 // Switched off (?off=short-back), the core paints the long back it always did: nothing in core/data.js is removed.
@@ -29,16 +30,15 @@ const SHORT = {
     tate: ['明治の面影をまとった、', '小さな木造の', '玄関口'] },
   'irie-photo-museum': {
     hours: '9:30〜17:00',                            // hours.note「9:30〜17:00（入館は16:30まで）。月曜休館（祝日の場合は翌平日）、展示替期間・年末年始休館」
-    more: '入館16:30まで · 月曜休ほか',
-    fee: '500円',                                    // fee「一般 500円（特別展は異なる場合あり）」
+    more: '入館16:30まで · 改修休館〜2027/3/15',
+    fee: '一般700円・市民500円',
     stay: '約50分',                                  // stayMin: 50
     one: ['一人の写真家が見つめ続けた', '「奈良」に出会える場所'],
     tate: ['一人の写真家が', '見つめ続けた「奈良」に', '出会える場所'] },
   'shiga-naoya-house': {
-    hours: '9:30〜17:30',                            // hours.note「9:30〜17:30（12〜2月は16:30まで）、最終入館は閉館30分前。12/28〜1/5休館」
-    alt: '12〜2月 16:30',                            // 同じ hours.note の（12〜2月は16:30まで）。時間のすぐ下に、時間と同じ太さで印刷する
-    more: '入館は閉館30分前まで · 12/28〜1/5休',     // 同じ hours.note の「最終入館は閉館30分前」「12/28〜1/5休館」
-    fee: '350円',                                    // fee「一般 350円（奈良市観光協会の掲載による）」
+    hours: '9:30〜16:30',
+    more: '入館16:00まで · 12/28〜1/5休',
+    fee: '500円',
     stay: '約40分',                                  // stayMin: 40
     one: ['ある文豪が自ら設計に関わった、', '光の入る家'],
     tate: ['ある文豪が', '自ら設計に関わった、', '光の入る家'] },
@@ -133,6 +133,87 @@ function setup(app) {
     });
   }
 
+  // Larger type for the information needed before making a stop.
+  function layoutVisit(place, s) {
+    const goal = app.data.goal;
+    const row = key => place.rows.find(([k]) => k === key)?.[1] || '要確認';
+    function lines(text, y, bottom, size, weight = 700) {
+      let out;
+      for (; size >= 34; size -= 2) {
+        c.font = `${weight} ${size}px ${SANS}`;
+        out = [''];
+        for (const ch of Array.from(text)) {
+          if (out.at(-1) && c.measureText(out.at(-1) + ch).width > WIDE) out.push('');
+          out[out.length - 1] += ch;
+        }
+        if (out.length * size * 1.22 <= bottom - y + size) break;
+      }
+      out.forEach((line, i) => put(line, X0, y + i * size * 1.22));
+    }
+    const plan = goal?.breakdown(place.id);
+    const opening = openingStatus(place.id, (goal?.now ?? Date.now()) + (plan?.walkTo || 0) * 60000, plan?.stay || 0);
+    const environment = app.data.environment?.assess(place.id, (goal?.now ?? Date.now()) + (plan?.walkTo || 0) * 60000, plan?.stay || 0);
+    const statusText = `${plan ? '到着時' : '現在'} · ${opening.label}`;
+    if (plan) {
+      c.fillStyle = opening.kind === 'closed' ? '#a83e2f' : kit.ac;
+      kit.fit(c, statusText, WIDE, `700 #px ${SANS}`, 34, 26); put(statusText, X0, 60);
+      c.fillStyle = kit.fg; lines(place.name, 130, 220, 60, 900);
+      rule(245);
+      c.fillStyle = kit.ac; c.font = `700 34px ${SANS}`; put('おすすめ理由', X0, 291);
+      c.fillStyle = kit.fg;
+      lines(app.data.visitPlanner?.reason(place.id) || place.copy, 340, 411, 38);
+      rule(430);
+      c.fillStyle = kit.ac; kit.fit(c, `目的地 · ${plan.destination}`, WIDE, `700 #px ${SANS}`, 34, 26);
+      put(`目的地 · ${plan.destination}`, X0, 475);
+      const rows = [[plan.source === 'route' ? '行きの徒歩（経路）' : '行きの徒歩', plan.walkTo], ['滞在の目安', plan.stay], ['目的地までの徒歩', plan.walkOn]];
+      rows.forEach(([label, minutes], i) => {
+        const y = 543 + i * 68;
+        c.fillStyle = kit.fg; c.font = `700 36px ${SANS}`; put(label, X0, y, 520);
+        c.textAlign = 'right'; c.font = `900 48px ${SANS}`; put(`約${minutes}分`, X1, y, 240); c.textAlign = 'left';
+      });
+      rule(705);
+      c.fillStyle = kit.fg; c.font = `900 40px ${SANS}`; put(`合計 約${plan.total}分`, X0, 760, 380);
+      c.fillStyle = kit.ac; c.textAlign = 'right'; c.font = `900 36px ${SANS}`;
+      put(`${plan.slack < 0 ? '不足' : '余裕'} 約${Math.abs(plan.slack)}分`, X1, 760, 360); c.textAlign = 'left';
+      rule(790);
+      c.fillStyle = kit.ac; c.font = `700 32px ${SANS}`; put('営業時間', X0, 835);
+      c.fillStyle = kit.fg;
+      lines(s ? [s.hours, s.alt, s.more].filter(Boolean).join(' · ') : row('HOURS'), 880, 960, 38);
+      rule(980);
+      c.fillStyle = kit.ac; c.font = `700 32px ${SANS}`; put('住所', X0, 1020);
+      c.fillStyle = kit.fg; lines(row('ADDRESS'), 1065, 1130, 38);
+      c.fillStyle = kit.ac; kit.fit(c, `料金 · ${s?.fee || row('FEE')}`, WIDE, `700 #px ${SANS}`, 34, 26);
+      put(`料金 · ${s?.fee || row('FEE')}`, X0, 1175);
+      c.fillStyle = kit.fg; c.globalAlpha = 0.85;
+      const note = environment?.note || '徒歩時間は概算';
+      kit.fit(c, note, WIDE, `700 #px ${SANS}`, 30, 22); put(note, X0, 1210);
+      c.font = `400 23px ${SANS}`; put('訪問前に公式情報をご確認ください', X0, 1240); c.globalAlpha = 1;
+      return;
+    }
+    c.fillStyle = opening.kind === 'closed' ? '#a83e2f' : kit.ac;
+    kit.fit(c, statusText, WIDE, `700 #px ${SANS}`, 34, 26); put(statusText, X0, 66);
+    c.fillStyle = kit.fg; lines(place.name, 142, 232, 64, 900);
+    const available = goal?.availableStay(place.id);
+    const stay = goal?.stay(place.id);
+    rule(254); c.fillStyle = kit.ac; c.font = `700 36px ${SANS}`; put('滞在できる時間', X0, 305);
+    c.fillStyle = kit.fg; c.font = `900 62px ${SANS}`;
+    put(available == null ? `目安 約${stay ?? '—'}分` : `約${available}分`, X0, 380);
+    c.fillStyle = kit.fg; c.globalAlpha = 0.8; c.font = `400 32px ${SANS}`;
+    if (available != null) put('移動時間からの目安', X0, 424);
+    c.globalAlpha = 1;
+    rule(451); c.fillStyle = kit.ac; c.font = `700 36px ${SANS}`; put('営業時間', X0, 500);
+    c.fillStyle = kit.fg;
+    const hours = s ? [s.hours, s.alt, s.more].filter(Boolean).join(' · ') : row('HOURS');
+    lines(hours, 558, 728, 48);
+    rule(754); c.fillStyle = kit.ac; c.font = `700 36px ${SANS}`; put('住所', X0, 805);
+    c.fillStyle = kit.fg; lines(row('ADDRESS'), 863, 996, 48);
+    rule(1015); c.fillStyle = kit.ac; c.font = `700 36px ${SANS}`; put('料金', X0, 1065);
+    c.fillStyle = kit.fg; lines(s?.fee || row('FEE'), 1122, 1190, 44);
+    c.fillStyle = kit.fg; c.globalAlpha = 0.85;
+    const note = environment?.note || '訪問前に公式情報をご確認ください';
+    kit.fit(c, note, WIDE, `700 #px ${SANS}`, 30, 22); put(note, X0, 1230); c.globalAlpha = 1;
+  }
+
   // ================================================================ layout 2: 一句が主役
   // one column of vertical type. Only what these sentences need: 、。 move to the upper right of their square,
   // 「」 are turned a quarter. Everything else is set upright.
@@ -183,12 +264,11 @@ function setup(app) {
     delete printed[place.id]; delete fits[place.id];
     const s = SHORT[place.id];
     if (!ready) return;                              // fonts not here yet: the long back for now
-    if (place.kind === 'place' && !s) return;        // a place this file knows nothing about keeps its long back
     c = ctx; kit = k; log = []; ok = true;
     c.fillStyle = kit.bg; c.fillRect(0, 0, kit.W, kit.H);
     c.globalAlpha = 0.05; c.fillStyle = kit.grain; c.fillRect(0, 0, kit.W, kit.H); c.globalAlpha = 1;
-    (variant === 2 ? layoutTate : layoutNumbers)(place, place.kind === 'place' ? s : null);
-    foot(place);
+    if (place.kind === 'place') layoutVisit(place, s);
+    else { (variant === 2 ? layoutTate : layoutNumbers)(place, null); foot(place); }
     printed[place.id] = log; fits[place.id] = ok;
     return true;
   });
@@ -196,8 +276,15 @@ function setup(app) {
   // The Japanese fonts come in slices, by character: ask for ours, and paint the short backs once they are here
   // (or have failed: then the browser's own font is better than no facts at all).
   const go = () => { ready = true; app.back.repaint(); };
-  const words = NOTE + LABELS.join('') + Object.values(SHORT).map((s) => s.hours + (s.alt || '') + s.more + s.fee + s.stay).join('') + '（）0123456789';
+  const words = NOTE + LABELS.join('') + Object.values(SHORT).map((s) => s.hours + (s.alt || '') + s.more + s.fee + s.stay).join('') + '寄り道情報滞在できる時間移動からの目安営業時間住所料金約（）0123456789訪問前に公式情報をご確認くださいおすすめ理由目的地行きの徒歩滞在の目安まで合計余裕不足時間の内訳は概算到着時現在開館時間内の見込み受付終了外休園日休館年末年始改修中庭園整備期間屋通行状況要確認駅併設施設滞在中に閉館予定';
   app.loadText(words).then(go, go);
+  app.on('goal', () => app.back.repaint());
+  let lastMinute;
+  setInterval(() => {
+    const goal = app.data.goal;
+    const minute = goal?.at ? Math.floor((goal.at - Date.now()) / 60000) : null;
+    if (minute !== lastMinute) { lastMinute = minute; if (goal?.at) app.back.repaint(); }
+  }, 1000);
 
   app.debug('shortBack', () => ({ variant, ready, printed: { ...printed }, fits: { ...fits } }));
 }

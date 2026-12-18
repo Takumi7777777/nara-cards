@@ -6,7 +6,7 @@ import { PLACES, NP, creditLine, pad, loadText } from './data.js';
 import { CW, CH } from './faces.js';
 import { renderer, scene, cam, bgScene, bgCam, bgMat, CARD_W, CARD_H, FLOOR_Y, mirrorM, RING_R, RING_Z, floorGlow, bigK, bigE, camZ, camFlow, SECOND, secondTexture, setSecond, getSecond, secondLean, ART } from './scene.js';
 import { pile, ring, ORDER, SLOT, coverHooks, backHooks, repaints, repaintCover, repaintBack, setOrder, deck, flowRot, mode, zoom,
-  place, NC, lastTop, setLastTop, jobs, paintCard, dealPile, addCards, repaintPile, countOf, frontPlace, showMode, openPlace, setMode, plainBack, fitPhoto, plainFront } from './deck.js';
+  place, NC, lastTop, setLastTop, jobs, paintCard, dealPile, addCards, repaintPile, countOf, frontPlace, showMode, openPlace, setMode, plainBack, fitPhoto, plainFront, selectionGuard } from './deck.js';
 import { mouse, mouseS, ray, ndc, drag, tapHook } from './input.js';
 
 // ================================================================ what parts hear
@@ -357,7 +357,8 @@ const app = {
   loadText,
   // ---- which pile is in hand
   // open(id, at): with a second argument the pile is dealt again even if it is already in hand, card number `at` on top
-  open(id, at) { const j = index(id); if (j < 0 || !started) return false; openPlace(j, at); return true; },
+  open(id, at) { const j = index(id); if (j < 0 || !started) return false; return openPlace(j, at); },
+  guardSelection(fn) { selectionGuard.check = fn; return app; },
   // ---- cards of a part's own in a place's pile: add(id, card or cards) takes effect the next time that pile is
   // dealt; repaint() paints the ones in hand again, one a frame
   pile: {
