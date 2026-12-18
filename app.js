@@ -19,6 +19,7 @@ import yourPhoto from './parts/your-photo.js';
 import goal from './parts/goal.js';
 import goalReminder from './parts/goal-reminder.js';
 import lenticular from './parts/lenticular.js';
+import visitPlanner from './parts/visit-planner.js';
 
 const app = createApp();
 
@@ -41,5 +42,6 @@ app.use(yourPhoto);     // 「あなたの一枚」: tap the lens to put your ow
 app.use(goal);          // 終点と時刻：地面の印. Where the day ends and by when: a bead of light on the floor of 3D Flow, and the card that rises out of it (needs walk)
 app.use(goalReminder);  // 夕暮れと最後の呼び出し: the room turns to dusk as free time runs out, and the card rises to you by itself (needs goal)
 app.use(lenticular);   // hold a card up close and lean it: the back fades into the long introduction, the front into another photo of the place; ?front=sketch = into a pencil drawing of the same photo
+app.use(visitPlanner);  // Choose a destination, time budget and interests to find a suitable stop.
 
 app.start();

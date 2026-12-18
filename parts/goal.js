@@ -582,6 +582,15 @@ function setup(app) {
   // The event 'goal' (its content is this same object) is sent when the end point, the deadline, the phase or
   // which places are late has changed.
   const G = {
+    destinations: DEST.map(({ id, label }) => ({ id, label })),
+    configure(id, minutes) {
+      if (!byId(id) || !Number.isFinite(minutes) || minutes <= 0 || minutes > 1440) return false;
+      if (handT) putBack();
+      const o = here();
+      set = { dest: id, at: Math.round(now() + minutes * MIN), home: id === 'origin' ? [o.lat, o.lng] : null };
+      store.write(); compute();
+      return true;
+    },
     get on() { return !!set; }, get id() { return set ? set.dest : null; }, get label() { return set ? byId(set.dest).label : null; },
     get at() { return set ? set.at : null; }, get left() { return C.left; }, get back() { return C.back; }, get slack() { return C.slack; },
     get phase() { return C.phase; }, late: (id) => !!C.late[id], get inHand() { return inHand(); },

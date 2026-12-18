@@ -1,0 +1,26 @@
+.planner-launch, .planner-dialog button, .planner-dialog select { font: inherit; }
+.planner-launch { position: fixed; z-index: 4; top: 54px; right: 20px; padding: 10px 15px; border: 1px solid #b5a88d; border-radius: 24px; color: #f3efe6; background: #28231f; cursor: pointer; }
+.planner-dialog { box-sizing: border-box; width: min(440px, calc(100vw - 24px)); max-height: min(86dvh, 780px); overflow: auto; padding: 22px; border: 1px solid #746b5c; border-radius: 20px; background: #201c18; color: #f3efe6; font: 400 14px/1.55 'Noto Sans JP', sans-serif; touch-action: pan-y; user-select: text; }
+.planner-dialog::backdrop { background: #080604a8; backdrop-filter: blur(5px); }
+.planner-head { display: flex; align-items: center; justify-content: space-between; color: #d4bb90; font-size: 11px; letter-spacing: .12em; }
+.planner-close { border: 0; background: transparent; color: #f3efe6; font-size: 24px !important; cursor: pointer; }
+.planner-dialog h1 { margin: 10px 0 4px; font-size: clamp(21px, 5vw, 27px); line-height: 1.4; }
+.planner-intro, .planner-note, .planner-results p { color: #c6bdb0; margin: 6px 0 14px; }
+.planner-form { display: grid; gap: 13px; }
+.planner-form > label { display: grid; gap: 5px; font-weight: 700; }
+.planner-form select { width: 100%; padding: 9px; border: 1px solid #62594d; border-radius: 9px; color: #f3efe6; background: #302922; }
+.planner-form fieldset { border: 0; margin: 0; padding: 0; }
+.planner-form legend { font-weight: 700; margin-bottom: 6px; }
+.planner-interests { display: flex; flex-wrap: wrap; gap: 6px; }
+.planner-interests label { position: relative; cursor: pointer; }
+.planner-interests input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.planner-interests span { display: block; padding: 6px 10px; border: 1px solid #62594d; border-radius: 20px; }
+.planner-interests input:checked + span { background: #e4d2ad; color: #251c10; }
+.planner-interests input:focus-visible + span, .planner-dialog button:focus-visible, .planner-launch:focus-visible { outline: 2px solid #e8bf73; outline-offset: 3px; }
+.planner-submit { border: 0; border-radius: 10px; padding: 11px; background: #e4d2ad; color: #251c10; font-weight: 700 !important; cursor: pointer; }
+.planner-results { margin-top: 16px; }
+.planner-results h2 { font-size: 18px; margin: 0; }
+.planner-result { display: grid; gap: 3px; width: 100%; text-align: left; margin: 7px 0; padding: 10px; border: 1px solid #62594d; border-radius: 10px; color: #f3efe6; background: #302922; cursor: pointer; }
+.planner-result span, .planner-result small { color: #c6bdb0; }
+.planner-note { margin: 13px 0 0; font-size: 11px; }
+@media (max-width: 520px) { .planner-launch { top: 10px; right: 10px; padding: 8px 11px; font-size: 12px; } }
