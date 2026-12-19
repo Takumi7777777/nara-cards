@@ -1,22 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { photoDraftUrl, readPhotoIssue, PHOTO_MARKER, validLocation } from '../core/shared-photos.js';
+import { validLocation } from '../core/shared-photos.js';
+import { createPhotoStore, photoRecord, getPhotoStore } from '../core/photo-store.js';
 
-test('draft carries the chosen location and comment to GitHub', () => {
-  const url = new URL(photoDraftUrl({ name: '依水園', lat: 34.68, lng: 135.83, comment: '池の景色' }));
-  assert.equal(url.hostname, 'github.com');
-  assert.match(url.searchParams.get('body'), /場所: 依水園/);
-  assert.match(url.searchParams.get('body'), /緯度: 34.68/);
-  assert.equal(photoDraftUrl({ name: '', lat: 34, lng: 135 }), null);
+test('locations and public photo records are checked', () => {
+  assert.equal(validLocation(34.68, 135.83), true);
   assert.equal(validLocation(91, 135), false);
+  const client = { storage: { from: () => ({ getPublicUrl: p => ({ data: { publicUrl: 'https://example.test/' + p } }) }) } };
+  assert.equal(photoRecord({ id: 'a', name: '依水園', lat: 34.68, lng: 135.83, image_path: 'a.jpg' }, client).image,
+    'https://example.test/a.jpg');
+  assert.equal(photoRecord({ id: 'a', name: '依水園', lat: 91, lng: 135, image_path: 'a.jpg' }, client), null);
 });
-test('only open photo posts with an attached image appear on the map', () => {
-  const issue = { number: 12, state: 'open', body: [PHOTO_MARKER, '場所: 依水園', '緯度: 34.68',
-    '経度: 135.83', 'コメント: 池', '![photo](https://github.com/user-attachments/assets/abc-123)'].join('\n') };
-  const post = readPhotoIssue(issue);
-  assert.equal(post.name, '依水園'); assert.equal(post.lat, 34.68);
-  assert.equal(post.image, 'https://github.com/user-attachments/assets/abc-123');
-  assert.equal(readPhotoIssue({ ...issue, state: 'closed' }), null);
-  assert.equal(readPhotoIssue({ ...issue, pull_request: {} }), null);
-  assert.equal(readPhotoIssue({ ...issue, body: issue.body.split('![')[0] }), null);
+test('publishing uploads the image and inserts the location', async () => {
+  const calls = [];
+  const client = {
+    storage: { from: () => ({ upload: async (path, image) => { calls.push(['upload', path, image]); return { error: null }; } }) },
+    from: () => ({ insert: async row => { calls.push(['insert', row]); return { error: null }; } })
+  };
+  const store = createPhotoStore(client), image = new Blob(['photo'], { type: 'image/jpeg' });
+  const id = await store.publish({ name: ' 依水園 ', lat: 34.68, lng: 135.83, image });
+  assert.equal(calls[0][1], id + '.jpg');
+  assert.equal(calls[1][1].name, '依水園');
+  assert.equal(calls[1][1].image_path, id + '.jpg');
+  await assert.rejects(store.publish({ name: '', lat: 34, lng: 135, image }));
+});
+test('an unconfigured project does not make requests', async () => {
+  assert.equal(await getPhotoStore(), null);
 });

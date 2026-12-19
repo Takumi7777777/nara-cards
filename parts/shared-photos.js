@@ -1,15 +1,43 @@
 import { loadLeaflet } from './visit-map.js';
-import { PHOTO_REPO, photoDraftUrl, readPhotoIssue, validLocation } from '../core/shared-photos.js';
+import { validLocation } from '../core/shared-photos.js';
+import { getPhotoStore } from '../core/photo-store.js';
 
 export default { name: 'shared-photos', needs: [], setup };
 
 function setup(app) {
   const button = document.createElement('button'); button.type = 'button'; button.className = 'photo-post-launch';
   button.textContent = '写真を投稿'; document.body.append(button);
+  const galleryButton = document.createElement('button'); galleryButton.type = 'button'; galleryButton.className = 'photo-gallery-launch';
+  galleryButton.textContent = '投稿カード一覧'; document.body.append(galleryButton);
+  const gallery = document.createElement('dialog'); gallery.className = 'photo-gallery-dialog';
+  gallery.setAttribute('aria-labelledby', 'photo-gallery-title');
+  gallery.innerHTML = `<div class="photo-post-head"><h2 id="photo-gallery-title">投稿カード一覧</h2>
+    <button type="button" class="photo-post-close" aria-label="閉じる">×</button></div>
+    <p class="photo-gallery-status" role="status"></p><div class="photo-gallery-grid"></div>
+    <button type="button" class="photo-gallery-refresh">更新</button>`;
+  document.body.append(gallery);
+  const galleryStatus = gallery.querySelector('.photo-gallery-status'), grid = gallery.querySelector('.photo-gallery-grid');
+  gallery.querySelector('.photo-post-close').addEventListener('click', () => gallery.close());
+  galleryButton.addEventListener('click', () => { gallery.showModal(); refresh(true); });
+  gallery.querySelector('.photo-gallery-refresh').addEventListener('click', () => refresh(true));
+  function renderGallery() {
+    grid.replaceChildren();
+    galleryStatus.textContent = app.data.sharedPhotoStatus || (app.data.sharedPhotos.length ? '' : '投稿はまだありません。');
+    for (const photo of app.data.sharedPhotos) {
+      const card = document.createElement('article'); card.className = 'shared-gallery-card';
+      const image = document.createElement('img'); image.src = photo.image; image.alt = photo.name; image.loading = 'lazy';
+      const title = document.createElement('strong'); title.textContent = photo.name;
+      card.append(image, title);
+      if (photo.comment) { const text = document.createElement('p'); text.textContent = photo.comment; card.append(text); }
+      const mapButton = document.createElement('button'); mapButton.type = 'button'; mapButton.textContent = '地図で見る';
+      mapButton.addEventListener('click', () => { gallery.close(); app.emit('open-shared-map', photo.id); });
+      card.append(mapButton); grid.append(card);
+    }
+  }
   const dialog = document.createElement('dialog'); dialog.className = 'photo-post-dialog'; dialog.setAttribute('aria-labelledby', 'photo-post-title');
   dialog.innerHTML = `
     <div class="photo-post-head"><h2 id="photo-post-title">写真を投稿</h2><button type="button" class="photo-post-close" aria-label="閉じる">×</button></div>
-    <p>写真と場所を GitHub Issues で公開し、共有地図に表示します。投稿には GitHub ログインが必要です。写真選択後、許可すると現在地を入力します。地図の表示範囲は OpenStreetMap に送信されます。</p>
+    <p>写真と場所を共有地図とカード一覧に公開します。写真選択後、許可すると現在地を入力します。地図の表示範囲は OpenStreetMap に送信されます。</p>
     <form class="photo-post-form">
       <label>写真<input type="file" accept="image/*" required></label>
       <img class="photo-post-preview" alt="選んだ写真のプレビュー" hidden>
@@ -23,7 +51,7 @@ function setup(app) {
       <p class="photo-post-location-message" role="status"></p>
       <label>一言コメント（任意）<input class="photo-post-comment" maxlength="120" placeholder="例：池の景色がきれいでした"></label>
       <p>場所名・座標・コメントと、添付する写真は誰でも閲覧できます。自宅などの私的な場所や、他人の顔が写った写真に注意してください。</p>
-      <button type="submit" class="photo-post-submit" disabled>写真を保存して GitHub を開く</button>
+      <button type="submit" class="photo-post-submit" disabled>写真と場所を公開する</button>
       <p class="photo-post-message" role="status"></p>
     </form>`;
   document.body.append(dialog);
@@ -42,13 +70,12 @@ function setup(app) {
     if (!force && Date.now() - fetchedAt < 300000) return;
     fetching = (async () => {
       try {
-        const r = await fetch('https://api.github.com/repos/' + PHOTO_REPO + '/issues?state=open&per_page=100');
-        if (!r.ok) throw new Error('GitHub');
-        const issues = await r.json();
-        app.data.sharedPhotos = Array.isArray(issues) ? issues.map(readPhotoIssue).filter(Boolean) : [];
+        const store = await getPhotoStore();
+        if (!store) { app.data.sharedPhotoStatus = '写真共有は Supabase の準備後に利用できます。'; return; }
+        app.data.sharedPhotos = await store.list();
         fetchedAt = Date.now(); app.data.sharedPhotoStatus = '';
-      } catch { app.data.sharedPhotoStatus = '共有写真を読み込めませんでした。GitHub の設定や通信を確認してください。'; }
-      finally { fetching = null; app.emit('shared-photos'); }
+      } catch { app.data.sharedPhotoStatus = '共有写真を読み込めませんでした。'; }
+      finally { fetching = null; renderGallery(); app.emit('shared-photos'); }
     })();
     return fetching;
   }
@@ -131,15 +158,23 @@ function setup(app) {
     } catch { if (version === imageVersion) message.textContent = '写真を読み込めませんでした。別の写真を選んでください。'; }
     finally { bitmap?.close(); }
   });
-  form.addEventListener('submit', e => {
+  form.addEventListener('submit', async e => {
     e.preventDefault();
-    const url = location && photoDraftUrl({ name: name.value, comment: comment.value, ...location });
-    if (!url || !imageBlob) return;
-    const a = document.createElement('a'), objectUrl = URL.createObjectURL(imageBlob);
-    a.href = objectUrl; a.download = 'nara-photo.jpg'; a.click();
-    setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
-    window.open(url, '_blank', 'noopener,noreferrer');
-    message.textContent = 'GitHub の投稿欄に、保存した nara-photo.jpg を添付して Submit new issue を押してください。';
+    if (!location || !imageBlob || !name.value.trim()) return;
+    submit.disabled = true; message.textContent = '投稿しています…';
+    try {
+      const store = await getPhotoStore();
+      if (!store) { message.textContent = 'Supabase の準備後に投稿できます。'; return; }
+      await store.publish({ name: name.value, comment: comment.value, ...location, image: imageBlob });
+      form.reset(); imageVersion++; locationRevision++; location = null; imageBlob = null; preview.hidden = true;
+      if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = '';
+      if (marker) { marker.remove(); marker = null; }
+      step.textContent = '写真を選ぶと、場所名と位置を確認できます。';
+      locationMessage.textContent = ''; update();
+      message.textContent = '公開しました。地図と投稿カード一覧に反映されます。';
+      await refresh(true);
+    } catch { message.textContent = '投稿できませんでした。入力内容は保持されています。'; }
+    finally { update(); }
   });
-  for (const event of ['keydown', 'keyup', 'wheel']) dialog.addEventListener(event, e => e.stopPropagation());
+  for (const event of ['keydown', 'keyup', 'wheel']) for (const modal of [dialog, gallery]) modal.addEventListener(event, e => e.stopPropagation());
 }

@@ -77,9 +77,9 @@ function setup(app) {
   removeDialog.className = 'photo-remove-dialog'; removeDialog.setAttribute('aria-labelledby', 'photo-remove-title');
   removeDialog.innerHTML = `<h2 id="photo-remove-title">投稿の削除・非表示</h2>
     <p class="photo-remove-name"></p>
-    <p>投稿者は GitHub で Issue を閉じると地図から非表示にできます。完全削除はリポジトリ所有者が GitHub で行います。</p>
+    <p>投稿の削除は Supabase の管理画面で管理者が行います。</p>
     <div class="photo-remove-actions"><button type="button" class="photo-remove-cancel">戻る</button>
-    <a class="photo-remove-link" target="_blank" rel="noopener noreferrer">GitHub で手続きへ</a></div>`;
+    <a class="photo-remove-link" href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer">Supabase 管理画面へ</a></div>`;
   document.body.append(removeDialog);
   removeDialog.querySelector('.photo-remove-cancel').addEventListener('click', () => removeDialog.close());
   removeDialog.querySelector('.photo-remove-link').addEventListener('click', () => removeDialog.close());
@@ -174,17 +174,14 @@ function setup(app) {
       const title = document.createElement('strong'); title.textContent = photo.name; content.append(title);
       const image = document.createElement('img'); image.src = photo.image; image.alt = photo.name; image.loading = 'lazy'; content.append(image);
       if (photo.comment) { const text = document.createElement('p'); text.textContent = photo.comment; content.append(text); }
-      const link = document.createElement('a'); link.href = photo.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
-      link.textContent = 'GitHub の投稿を見る'; content.append(link);
       const manage = document.createElement('button'); manage.type = 'button';
       manage.className = 'shared-photo-manage'; manage.textContent = '削除・非表示';
       manage.addEventListener('click', () => {
         removeDialog.querySelector('.photo-remove-name').textContent = '場所：' + photo.name;
-        removeDialog.querySelector('.photo-remove-link').href = photo.url;
         removeDialog.showModal();
       });
       content.append(manage);
-      const note = document.createElement('small'); note.textContent = '投稿者は Issue を閉じて非表示にできます。完全削除はリポジトリ所有者が行います。';
+      const note = document.createElement('small'); note.textContent = '削除は管理者が Supabase で行います。';
       content.append(note);
       const layer = L.marker([photo.lat, photo.lng], { title: photo.name,
         icon: L.divIcon({ className: 'shared-photo-pin', html: '📷', iconSize: [30, 30] }) }).addTo(map);
@@ -227,6 +224,14 @@ function setup(app) {
     } catch (e) { tell('地図を読み込めません。徒歩経路リンクをご利用ください。'); }
   }
   launch.addEventListener('click', open);
+  app.on('open-shared-map', async id => {
+    await open();
+    const photo = app.data.sharedPhotos?.find(p => p.id === id);
+    if (!map || !photo) return;
+    map.setView([photo.lat, photo.lng], 16);
+    const index = app.data.sharedPhotos.indexOf(photo);
+    sharedMarkers[index]?.openPopup();
+  });
   q('.map-close').addEventListener('click', () => dialog.close());
   select.addEventListener('change', () => { chosen = select.value; tell(''); draw(true); });
   q('.map-all').addEventListener('click', () => draw(true, true));

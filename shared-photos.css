@@ -1,6 +1,20 @@
 .photo-post-launch { position: fixed; z-index: 4; bottom: 66px; left: 34px; padding: 9px 15px;
   border: 1px solid #b5a88d; border-radius: 20px; background: #28231f; color: #f3efe6;
   font: 700 14px 'Noto Sans JP', sans-serif; cursor: pointer; }
+.photo-gallery-launch { position: fixed; z-index: 4; bottom: 108px; left: 34px; padding: 9px 15px;
+  border: 1px solid #b5a88d; border-radius: 20px; background: #28231f; color: #f3efe6;
+  font: 700 14px 'Noto Sans JP', sans-serif; cursor: pointer; }
+.photo-gallery-dialog { box-sizing: border-box; width: min(720px, calc(100vw - 16px)); max-height: calc(100dvh - 24px);
+  overflow: auto; padding: 18px; border: 1px solid #746b5c; border-radius: 18px; background: #201c18; color: #f3efe6;
+  font: 400 14px/1.55 'Noto Sans JP', sans-serif; user-select: text; }
+.photo-gallery-dialog::backdrop { background: #080604a8; backdrop-filter: blur(5px); }
+.photo-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 12px; }
+.shared-gallery-card { display: grid; align-content: start; gap: 6px; padding: 9px; border: 1px solid #62594d;
+  border-radius: 12px; background: #302922; }
+.shared-gallery-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
+.shared-gallery-card p { margin: 0; }
+.shared-gallery-card button, .photo-gallery-refresh { padding: 8px 10px; border: 1px solid #746b5c; border-radius: 9px;
+  background: #28231f; color: #f3efe6; font: inherit; cursor: pointer; }
 .photo-post-dialog { box-sizing: border-box; width: min(460px, calc(100vw - 16px)); max-height: calc(100dvh - 24px);
   overflow: auto; padding: 18px; border: 1px solid #746b5c; border-radius: 18px; background: #201c18; color: #f3efe6;
   font: 400 14px/1.55 'Noto Sans JP', sans-serif; user-select: text; -webkit-user-select: text; }
@@ -44,6 +58,8 @@
   font: inherit; color: #f3efe6; background: #302922; cursor: pointer; text-decoration: none; }
 .photo-remove-link { background: #8c251b; border-color: #bc6253; }
 @media (max-width: 600px) {
-  .photo-post-launch { left: 50%; transform: translateX(-50%); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 100px);
-    padding: 6px 12px; font-size: 13px; }
+  .photo-post-launch, .photo-gallery-launch { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 100px);
+    width: calc((100vw - 36px) / 2); box-sizing: border-box; padding: 6px 5px; font-size: 13px; }
+  .photo-post-launch { left: 12px; }
+  .photo-gallery-launch { left: auto; right: 12px; }
 }
