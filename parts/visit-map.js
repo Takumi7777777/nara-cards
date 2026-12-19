@@ -73,6 +73,17 @@ function setup(app) {
     <a class="map-directions" target="_blank" rel="noopener noreferrer">徒歩経路を外部地図で確認 ↗</a>
     <p class="map-note">地図背景の取得時に表示範囲が OpenStreetMap に伝わります。外部経路を開くと、出発地点・寄り道先・目的地の座標が Google に送信されます。</p>`;
   document.body.append(dialog);
+  const removeDialog = document.createElement('dialog');
+  removeDialog.className = 'photo-remove-dialog'; removeDialog.setAttribute('aria-labelledby', 'photo-remove-title');
+  removeDialog.innerHTML = `<h2 id="photo-remove-title">投稿の削除・非表示</h2>
+    <p class="photo-remove-name"></p>
+    <p>投稿者は GitHub で Issue を閉じると地図から非表示にできます。完全削除はリポジトリ所有者が GitHub で行います。</p>
+    <div class="photo-remove-actions"><button type="button" class="photo-remove-cancel">戻る</button>
+    <a class="photo-remove-link" target="_blank" rel="noopener noreferrer">GitHub で手続きへ</a></div>`;
+  document.body.append(removeDialog);
+  removeDialog.querySelector('.photo-remove-cancel').addEventListener('click', () => removeDialog.close());
+  removeDialog.querySelector('.photo-remove-link').addEventListener('click', () => removeDialog.close());
+  for (const event of ['keydown', 'keyup', 'wheel']) removeDialog.addEventListener(event, e => e.stopPropagation());
   const q = s => dialog.querySelector(s), select = q('.map-select'), canvas = q('.map-canvas');
   const error = q('.map-error'), summary = q('.map-summary'), directions = q('.map-directions');
   for (const p of places) select.add(new Option(p.name, p.id));
@@ -165,8 +176,13 @@ function setup(app) {
       if (photo.comment) { const text = document.createElement('p'); text.textContent = photo.comment; content.append(text); }
       const link = document.createElement('a'); link.href = photo.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
       link.textContent = 'GitHub の投稿を見る'; content.append(link);
-      const manage = document.createElement('a'); manage.href = photo.url; manage.target = '_blank'; manage.rel = 'noopener noreferrer';
-      manage.className = 'shared-photo-manage'; manage.textContent = 'GitHub で削除・非表示';
+      const manage = document.createElement('button'); manage.type = 'button';
+      manage.className = 'shared-photo-manage'; manage.textContent = '削除・非表示';
+      manage.addEventListener('click', () => {
+        removeDialog.querySelector('.photo-remove-name').textContent = '場所：' + photo.name;
+        removeDialog.querySelector('.photo-remove-link').href = photo.url;
+        removeDialog.showModal();
+      });
       content.append(manage);
       const note = document.createElement('small'); note.textContent = '投稿者は Issue を閉じて非表示にできます。完全削除はリポジトリ所有者が行います。';
       content.append(note);
