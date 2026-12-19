@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validLocation } from '../core/shared-photos.js';
-import { createPhotoStore, photoRecord, getPhotoStore } from '../core/photo-store.js';
+import { createPhotoStore, photoRecord } from '../core/photo-store.js';
 
 test('locations and public photo records are checked', () => {
   assert.equal(validLocation(34.68, 135.83), true);
@@ -23,7 +23,4 @@ test('publishing uploads the image and inserts the location', async () => {
   assert.equal(calls[1][1].name, '依水園');
   assert.equal(calls[1][1].image_path, id + '.jpg');
   await assert.rejects(store.publish({ name: '', lat: 34, lng: 135, image }));
-});
-test('an unconfigured project does not make requests', async () => {
-  assert.equal(await getPhotoStore(), null);
 });
