@@ -23,7 +23,7 @@ const FAIL = '写真を読み込めませんでした';       // the same senten
 const SEND = 'カードを共有', KEEP = 'カードを保存';   // on the lower edge of the photo: one or the other, by what the device can do
 // ---- only in the exported picture
 const TITLE = 'NARA · 奈良めぐりカード';         // as at the top left of index.html
-const ADDRESS = 'sinastoler.github.io/nara-cards';   // the "Live" line of README.md, without https://
+const ADDRESS = 'takumi7777777.github.io/nara-cards';   // the public app
 const FILE_NAME = 'nara-card.png';
 
 const MAX_SIDE = 1600;                 // a photo is scaled down to this (longest side) before anything else is done with it

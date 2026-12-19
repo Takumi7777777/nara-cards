@@ -5,7 +5,7 @@ import { walkingRouteUrl, readWalkingRoute, routeMinutes } from '../core/walking
 export default { name: 'visit-map', needs: ['walk', 'goal'], setup };
 
 let leafletPromise;
-function loadLeaflet() {
+export function loadLeaflet() {
   if (leafletPromise) return leafletPromise;
   const css = new Promise((resolve, reject) => {
     const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = './vendor/leaflet/leaflet.css';
@@ -53,6 +53,8 @@ function setup(app) {
     <div class="map-canvas" role="region" aria-label="寄り道の位置関係"></div>
     <p class="map-error" role="status" hidden></p>
     <div class="map-legend"><span>${MAP_ICONS.origin} 出発地点</span><span>${MAP_ICONS.place} 寄り道先</span><span>${MAP_ICONS.destination} 目的地</span></div>
+    <button type="button" class="map-shared-refresh">共有写真を更新</button>
+    <p class="map-shared-status" role="status"></p>
     <p class="map-summary"></p>
     <p class="map-note map-line-note">徒歩経路を自動で読み込みます。点線は位置関係の目安です。</p>
     <button type="button" class="map-route-request" hidden>経路を再取得</button>
@@ -74,7 +76,7 @@ function setup(app) {
   const q = s => dialog.querySelector(s), select = q('.map-select'), canvas = q('.map-canvas');
   const error = q('.map-error'), summary = q('.map-summary'), directions = q('.map-directions');
   for (const p of places) select.add(new Option(p.name, p.id));
-  let chosen = places[0]?.id, map = null, L = null, markers = [], lines = [], baseMarkers = [];
+  let chosen = places[0]?.id, map = null, L = null, markers = [], lines = [], baseMarkers = [], sharedMarkers = [];
   let routeKey = '', routeResult = null, controller = null, lastRequest = 0;
   let routeTimer = null, attempted = false, locationAllowed = false;
   const routeCache = new Map(), requestButton = q('.map-route-request'), consent = q('.map-route-consent');
@@ -135,7 +137,9 @@ function setup(app) {
     directions.hidden = !href; if (href) directions.href = href;
     q('.map-plan').textContent = dest ? '条件を変更' : '目的地を設定';
     if (!map) return;
-    clearLayer(markers); clearLayer(lines); clearLayer(baseMarkers);
+    clearLayer(markers); clearLayer(lines); clearLayer(baseMarkers); clearLayer(sharedMarkers);
+    q('.map-shared-status').textContent = app.data.sharedPhotoStatus ||
+      '📷 共有写真 ' + (app.data.sharedPhotos?.length || 0) + '件';
     const colors = { origin: '#1a73e8', place: '#855432', destination: '#d93025' };
     function icon(kind, active = false) {
       const size = kind === 'destination' ? [32, 42] : kind === 'origin' ? [28, 28] : active ? [38, 38] : [30, 30];
@@ -154,6 +158,17 @@ function setup(app) {
       layer.on('click', () => { chosen = place.id; select.value = chosen; tell(''); draw(true); });
       markers.push(layer);
     }
+    for (const photo of app.data.sharedPhotos || []) {
+      const content = document.createElement('div'); content.className = 'shared-photo-popup';
+      const title = document.createElement('strong'); title.textContent = photo.name; content.append(title);
+      const image = document.createElement('img'); image.src = photo.image; image.alt = photo.name; image.loading = 'lazy'; content.append(image);
+      if (photo.comment) { const text = document.createElement('p'); text.textContent = photo.comment; content.append(text); }
+      const link = document.createElement('a'); link.href = photo.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+      link.textContent = 'GitHub の投稿を見る'; content.append(link);
+      const layer = L.marker([photo.lat, photo.lng], { title: photo.name,
+        icon: L.divIcon({ className: 'shared-photo-pin', html: '📷', iconSize: [30, 30] }) }).addTo(map);
+      layer.bindPopup(content); sharedMarkers.push(layer);
+    }
     if (routeResult) {
       lines.push(L.polyline(routeResult.line.map(point), { color: '#2865ce', weight: 5, opacity: 0.9, interactive: false }).addTo(map));
       routeResult.snapped.forEach((p, i) => {
@@ -165,7 +180,8 @@ function setup(app) {
         weight: 3, dashArray: '7 7', interactive: false }).addTo(map));
     }
     if (fit) {
-      const bounds = all ? points.filter(x => x.kind !== 'place').map(point).concat(places.map(x => point(x.data.point))) :
+      const bounds = all ? points.filter(x => x.kind !== 'place').map(point).concat(places.map(x => point(x.data.point)),
+        (app.data.sharedPhotos || []).map(point)) :
         points.map(point).concat(routeResult ? routeResult.line.map(point) : []);
       if (bounds.length) map.fitBounds(bounds, { padding: [24, 24], maxZoom: 16 });
     }
@@ -173,7 +189,7 @@ function setup(app) {
   async function open() {
     const current = app.state.inFlow ? app.state.front : app.state.place;
     if (places.some(p => p.id === current.id)) chosen = current.id;
-    select.value = chosen; tell(''); dialog.showModal(); draw();
+    select.value = chosen; tell(''); dialog.showModal(); draw(); app.emit('load-shared-photos');
     try {
       L = await loadLeaflet();
       if (!dialog.open) return;
@@ -193,6 +209,8 @@ function setup(app) {
   q('.map-close').addEventListener('click', () => dialog.close());
   select.addEventListener('change', () => { chosen = select.value; tell(''); draw(true); });
   q('.map-all').addEventListener('click', () => draw(true, true));
+  q('.map-shared-refresh').addEventListener('click', () => app.emit('refresh-shared-photos'));
+  app.on('shared-photos', () => { if (dialog.open) draw(); });
   requestButton.addEventListener('click', () => { attempted = false; requestButton.hidden = true; scheduleRoute(); });
   q('.map-route-cancel').addEventListener('click', () => { consent.hidden = true; });
   q('.map-route-confirm').addEventListener('click', () => {

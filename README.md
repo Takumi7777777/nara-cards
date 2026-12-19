@@ -3,9 +3,17 @@
 A full-screen 3D card deck about Nara, built with three.js as plain HTML and JavaScript modules: no build step, no npm.
 The deck in your hand is one quiet place's pile of real photos: swipe to turn over the next photo, flip a card to read about the place, hold one up close to look into the picture. Send the pile into the 3D ring to pick another place.
 
-**Live:** https://sinastoler.github.io/nara-cards/
+**Live:** https://takumi7777777.github.io/nara-cards/
 
 **日本語：** いまの状況と操作方法は [STATUS.ja.md](STATUS.ja.md) にあります。
+
+## 写真の共有
+
+「写真を投稿」で写真、場所名、地図上の位置、任意のコメントを指定します。「写真を保存して GitHub を開く」を押すと、縮小した写真が端末に保存され、場所の情報を入力済みの GitHub Issue 作成画面が開きます。保存した写真を添付して **Submit new issue** を押してください。投稿には GitHub アカウントが必要です。
+
+リポジトリの **Settings → General → Features → Issues** を有効にしてください。公開された投稿は「地図で見る」のカメラマークに表示されます。表示されない場合は「共有写真を更新」を押してください。Issue を閉じると地図から外れます。Issue 自体と添付写真は引き続き GitHub で公開されます。
+
+場所名・位置・コメント・写真は公開されます。写真は投稿前に端末で縮小して JPEG に変換します。GitHub API の取得制限があり、地図では直近100件の Issue を確認します。
 
 ## Controls
 

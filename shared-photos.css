@@ -1,0 +1,34 @@
+.photo-post-launch { position: fixed; z-index: 4; bottom: 66px; left: 34px; padding: 9px 15px;
+  border: 1px solid #b5a88d; border-radius: 20px; background: #28231f; color: #f3efe6;
+  font: 700 14px 'Noto Sans JP', sans-serif; cursor: pointer; }
+.photo-post-dialog { box-sizing: border-box; width: min(460px, calc(100vw - 16px)); max-height: calc(100dvh - 24px);
+  overflow: auto; padding: 18px; border: 1px solid #746b5c; border-radius: 18px; background: #201c18; color: #f3efe6;
+  font: 400 14px/1.55 'Noto Sans JP', sans-serif; user-select: text; -webkit-user-select: text; }
+.photo-post-dialog::backdrop { background: #080604a8; backdrop-filter: blur(5px); }
+.photo-post-head { display: flex; align-items: center; justify-content: space-between; }
+.photo-post-head h2 { margin: 0; font-size: 23px; }
+.photo-post-close { border: 0; background: transparent; color: inherit; font-size: 26px; cursor: pointer; }
+.photo-post-form, .photo-post-form label { display: grid; gap: 7px; }
+.photo-post-form { gap: 12px; }
+.photo-post-form label { font-weight: 700; }
+.photo-post-form input, .photo-post-form select { box-sizing: border-box; width: 100%; min-height: 42px; padding: 8px;
+  border: 1px solid #62594d; border-radius: 9px; background: #302922; color: inherit; font: 400 16px 'Noto Sans JP', sans-serif; }
+.photo-post-form p { margin: 0; color: #c6bdb0; }
+.photo-post-preview { width: 100%; max-height: 180px; object-fit: contain; border-radius: 10px; }
+.photo-post-preview[hidden] { display: none; }
+.photo-post-map { height: 220px; border-radius: 10px; background: #d9d4c9; color: #241f19; }
+.photo-post-form button, .map-shared-refresh { padding: 9px 12px; border: 1px solid #746b5c; border-radius: 10px;
+  color: #f3efe6; background: #302922; font: inherit; cursor: pointer; }
+.photo-post-form .photo-post-submit { background: #e4d2ad; color: #251c10; font-weight: 700; }
+.photo-post-submit:disabled { opacity: .5; cursor: default; }
+.map-shared-status { font-size: 12px; color: #c6bdb0; margin: 5px 0; }
+.map-shared-refresh { margin-top: 8px; font-size: 12px !important; }
+.shared-photo-pin { display: grid; place-items: center; border: 2px solid white; border-radius: 50%; background: #8b4f29;
+  box-shadow: 0 2px 6px #0008; font-size: 17px; }
+.shared-photo-popup { display: grid; gap: 5px; min-width: 140px; }
+.shared-photo-popup img { width: 180px; max-width: 100%; max-height: 140px; object-fit: cover; border-radius: 6px; }
+.shared-photo-popup p { margin: 0; }
+@media (max-width: 600px) {
+  .photo-post-launch { left: 50%; transform: translateX(-50%); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 100px);
+    padding: 6px 12px; font-size: 13px; }
+}
