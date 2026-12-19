@@ -165,6 +165,11 @@ function setup(app) {
       if (photo.comment) { const text = document.createElement('p'); text.textContent = photo.comment; content.append(text); }
       const link = document.createElement('a'); link.href = photo.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
       link.textContent = 'GitHub の投稿を見る'; content.append(link);
+      const manage = document.createElement('a'); manage.href = photo.url; manage.target = '_blank'; manage.rel = 'noopener noreferrer';
+      manage.className = 'shared-photo-manage'; manage.textContent = 'GitHub で削除・非表示';
+      content.append(manage);
+      const note = document.createElement('small'); note.textContent = '投稿者は Issue を閉じて非表示にできます。完全削除はリポジトリ所有者が行います。';
+      content.append(note);
       const layer = L.marker([photo.lat, photo.lng], { title: photo.name,
         icon: L.divIcon({ className: 'shared-photo-pin', html: '📷', iconSize: [30, 30] }) }).addTo(map);
       layer.bindPopup(content); sharedMarkers.push(layer);
