@@ -22,7 +22,7 @@ import lenticular from './parts/lenticular.js';
 import visitPlanner from './parts/visit-planner.js';
 import environment from './parts/environment.js';
 import visitMap from './parts/visit-map.js';
-import sharedPhotos from './parts/shared-photos.js';
+import sharedPhotos from './parts/shared-photos.js?v=2';
 
 const app = createApp();
 

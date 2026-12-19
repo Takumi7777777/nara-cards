@@ -1,6 +1,6 @@
 import { loadLeaflet } from './visit-map.js';
 import { validLocation } from '../core/shared-photos.js';
-import { getPhotoStore } from '../core/photo-store.js';
+import { getPhotoStore, PhotoStoreError } from '../core/photo-store.js?v=2';
 
 export default { name: 'shared-photos', needs: [], setup };
 
@@ -74,7 +74,9 @@ function setup(app) {
         if (!store) { app.data.sharedPhotoStatus = '写真共有は Supabase の準備後に利用できます。'; return; }
         app.data.sharedPhotos = await store.list();
         fetchedAt = Date.now(); app.data.sharedPhotoStatus = '';
-      } catch { app.data.sharedPhotoStatus = '共有写真を読み込めませんでした。'; }
+      } catch (error) {
+        app.data.sharedPhotoStatus = error instanceof PhotoStoreError ? error.message : '共有写真を読み込めませんでした。';
+      }
       finally { fetching = null; renderGallery(); app.emit('shared-photos'); }
     })();
     return fetching;
@@ -173,7 +175,9 @@ function setup(app) {
       locationMessage.textContent = ''; update();
       message.textContent = '公開しました。地図と投稿カード一覧に反映されます。';
       await refresh(true);
-    } catch { message.textContent = '投稿できませんでした。入力内容は保持されています。'; }
+    } catch (error) {
+      message.textContent = (error instanceof PhotoStoreError ? error.message : '投稿できませんでした。') + ' 入力内容は保持されています。';
+    }
     finally { update(); }
   });
   for (const event of ['keydown', 'keyup', 'wheel']) for (const modal of [dialog, gallery]) modal.addEventListener(event, e => e.stopPropagation());
